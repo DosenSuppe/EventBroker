@@ -23,6 +23,9 @@ export type RemoteHandler = {
 	_registeredMiddlewares: {[RemoteEvent | RemoteFunction]: { Middleware }}
 } & typeof(RemoteHandler)
 
+local function withTraceback(pError: any): string
+	return debug.traceback(tostring(pError), 2)
+end
 
 RemoteHandler.New = function(pLogger: any, pValidator: any, pRateLimit: any, pHook: Hook.Hook?): RemoteHandler
 	return setmetatable({
@@ -90,13 +93,17 @@ local function HandleRemoteCall(
 	local middlewares = self._registeredMiddlewares[pRemoteObject] or {} :: { Middleware }
 
 	for _, middleware in middlewares do
-		local hasRun, shouldContinue: boolean | string = pcall(middleware, pSender, id, ...)
+		local hasRun, shouldContinue: boolean | string = xpcall(middleware, withTraceback, pSender, id, ...)
 
 		if not (hasRun) then
 			self.Logger:AddMessage(id, {
 				Type = "Error",
 				Message = `Middleware experienced an error during execution: {tostring(shouldContinue :: string)}`
 			})
+
+			if (self.Logger.Config.DebuggingMode) then
+				warn(`[EventBroker] Callback for {pRemoteObject:GetFullName()} failed: {tostring(shouldContinue)}`)
+			end
 
 			return nil
 		end
@@ -132,13 +139,17 @@ local function HandleRemoteCall(
 	end
 
 	-- Execute callback
-	local success, result = pcall(pCallback, pSender, id, ...)
+	local success, result = xpcall(pCallback, withTraceback, pSender, id, ...)
 
 	if not (success) then
 		self.Logger:AddMessage(id, {
 			Type = "Error",
 			Message = `Callback execution failed! Error: {tostring(result)}`
 		})
+
+		if (self.Logger.Config.DebuggingMode) then
+			warn(`[EventBroker] Callback for {pRemoteObject:GetFullName()} failed: {tostring(result)}`)
+		end
 
 		return nil
 	end

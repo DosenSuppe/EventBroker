@@ -1,0 +1,29 @@
+name: PR title
+
+on:
+  pull_request:
+    branches: [main, dev]
+    types: [opened, edited, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  conventional-title:
+    name: Conventional PR title
+    # Squash merges turn the PR title into the commit message that decides the next
+    # version. Merges between dev and main keep their commits, so their title doesn't matter.
+    if: github.head_ref != 'dev' && github.head_ref != 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|perf|refactor|docs|test|build|ci|chore|style|revert)(\([a-zA-Z0-9._/-]+\))?!?: .+'
+          if [[ "$TITLE" =~ $pattern ]]; then
+            echo "OK: $TITLE"
+            exit 0
+          fi
+          echo "::error::The PR title must follow Conventional Commits, for example 'feat: add per-remote rate limits' or 'fix(validator): accept Any parameters'. Got: '$TITLE'"
+          echo "feat = minor release, fix/perf = patch release, '!' after the type (feat!: ...) = major release, any other type = no release."
+          exit 1

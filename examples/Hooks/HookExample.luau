@@ -8,7 +8,7 @@
     the server's response (if connecting to a RemoteFunction).
 ]]
 
-local EventBroker = require(game.ReplicatedStorage.EventBroker)
+local EventBroker = require(game.ReplicatedStorage.Packages.EventBroker)
 local SomeEvent: RemoteEvent
 local SomePlayer: Player
 

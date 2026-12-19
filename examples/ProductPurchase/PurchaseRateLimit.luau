@@ -1,5 +1,5 @@
 --!strict
-local EventBroker = require(game.ServerStorage.EventBroker)
+local EventBroker = require(game.ReplicatedStorage.Packages.EventBroker)
 
 -- configuration
 local LimitWindowSeconds = 1

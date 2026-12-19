@@ -1,0 +1,24 @@
+name: Checks
+
+on:
+  pull_request:
+    branches: [main, dev]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Build and package checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install tools from aftman.toml
+        uses: CompeyDev/setup-rokit@v0.2.2
+
+      # Installs Wally dependencies, builds the package and the dev place, checks
+      # what the Wally package would contain and that every require path resolves.
+      - name: Run checks
+        run: bash scripts/check.sh

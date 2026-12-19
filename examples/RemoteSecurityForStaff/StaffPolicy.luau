@@ -1,4 +1,4 @@
-local EventBroker = require(game.ServerStorage.EventBroker)
+local EventBroker = require(game.ReplicatedStorage.Packages.EventBroker)
 
 -- blocking access to an event for any non-staff members
 return function(pPlayer: Player, pLogId: number, ...): boolean

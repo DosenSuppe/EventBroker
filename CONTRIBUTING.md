@@ -1,0 +1,58 @@
+# Contributing
+
+## Branches
+
+| Branch | Holds | On every merge |
+| --- | --- | --- |
+| `main` | Released code | Publishes a new version to Wally and creates a GitHub release |
+| `dev` | The next release | Creates a prerelease tag such as `v2.4.0-dev.3` and a GitHub prerelease |
+| `feat/...`, `fix/...` | One change | Nothing |
+
+| Change | Branch from | Pull request into | Merge with |
+| --- | --- | --- | --- |
+| Feature or fix | `dev` | `dev` | **Squash** |
+| Release | | `dev` → `main` | **Merge commit**, never squash |
+| Hotfix | `main` | `main` | **Squash** |
+
+After every push to `main`, a workflow merges `main` back into `dev`, so hotfixes and
+releases reach `dev`. If that merge has conflicts, the workflow fails and says how to merge by hand.
+
+## PR titles decide the version
+
+A squash merge turns the PR title into the commit message, and the release workflow
+reads those messages to pick the next version. Titles must follow
+[Conventional Commits](https://www.conventionalcommits.org), and a check enforces it:
+
+| Title | Release |
+| --- | --- |
+| `fix: ...`, `perf: ...` | Patch: 2.3.5 → 2.3.6 |
+| `feat: ...` | Minor: 2.3.5 → 2.4.0 |
+| `feat!: ...` (or `BREAKING CHANGE:` in the description) | Major: 2.3.5 → 3.0.0 |
+| `docs:`, `refactor:`, `test:`, `ci:`, `chore:`, `build:`, `style:` | No release |
+
+A scope is optional: `fix(validator): accept Any parameters`.
+
+## Checks
+
+Install the tools once with `aftman install` (or `rokit install`), then run the same checks as CI:
+
+```sh
+bash scripts/check.sh
+```
+
+They install the Wally dependencies, build the package and the dev place, check what the
+Wally package would contain, and check that every `require` path resolves in a layout
+that matches a Wally install. To work in Studio, run `rojo serve dev.project.json`.
+EventBroker is then at `ReplicatedStorage.Packages.EventBroker`, as it would be in a game.
+
+## Rules
+
+- Don't change `version` in `wally.toml`. CI sets it from the git tag at release time.
+- Don't run `wally publish` locally. Releases come only from `main` through CI.
+- Require Wally dependencies only in `src/Dependencies.luau`.
+
+## If a release fails
+
+The Wally publish runs before the tag is created. If publishing fails, no tag or GitHub
+release exists yet. Fix the cause (usually an expired `WALLY_AUTH_TOKEN`) and re-run
+the failed workflow.

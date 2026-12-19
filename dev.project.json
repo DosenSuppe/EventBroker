@@ -4,8 +4,20 @@
     "$className": "DataModel",
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
-      "EventBroker": {
-        "$path": "./EventBroker"
+      "Packages": {
+        "$path": "Packages",
+        "EventBroker": {
+          "$path": "default.project.json"
+        }
+      },
+      "Purchase": {
+        "$className": "RemoteEvent"
+      },
+      "IsUserBanned": {
+        "$className": "RemoteFunction"
+      },
+      "BanUser": {
+        "$className": "RemoteEvent"
       }
     },
     "ServerScriptService": {

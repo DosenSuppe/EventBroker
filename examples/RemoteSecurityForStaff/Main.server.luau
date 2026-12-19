@@ -1,6 +1,6 @@
 --!strict
 
-local EventBroker = require(game.ServerStorage.EventBroker)
+local EventBroker = require(game.ReplicatedStorage.Packages.EventBroker)
 local StaffPolicy = require(script.Parent.StaffPolicy)
 
 -- typical RemoteFunctions/ RemoteEvents for an Admin-System

@@ -1,0 +1,49 @@
+name: Back-merge
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: back-merge
+  cancel-in-progress: false
+
+jobs:
+  back-merge:
+    name: Merge main into dev
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          # The default token can't push past branch protection. If dev requires
+          # pull requests, add a BACKMERGE_TOKEN secret that is allowed to bypass it.
+          token: ${{ secrets.BACKMERGE_TOKEN || github.token }}
+
+      # Keeps hotfixes and release merges from main in dev, so dev's next
+      # prerelease counts up from main's latest release.
+      - name: Merge
+        run: |
+          if ! git show-ref --verify --quiet refs/remotes/origin/dev; then
+            echo "There is no dev branch yet, so there is nothing to merge into."
+            exit 0
+          fi
+
+          git switch dev
+          if git merge-base --is-ancestor origin/main dev; then
+            echo "dev already contains main."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git merge --no-edit origin/main; then
+            git merge --abort
+            echo "::error::main could not be merged into dev automatically. Run 'git switch dev && git pull && git merge origin/main' locally, fix the conflicts and push dev."
+            exit 1
+          fi
+
+          git push origin dev

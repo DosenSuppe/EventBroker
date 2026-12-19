@@ -1,5 +1,8 @@
 [package]
 name = "dosensuppe/eventbroker"
+# The release workflow sets the version from the git tag (see scripts/release.sh).
+# Don't bump it by hand. It stays at the last manually published version, so an
+# accidental local `wally publish` fails instead of publishing a stray version.
 version = "2.3.5"
 registry = "https://github.com/UpliftGames/wally-index"
 realm = "shared"
@@ -9,7 +12,6 @@ include = [
     "src",
     "src/**",
     "wally.toml",
-    "wally.lock",
     "LICENSE",
     "README.md",
 ]

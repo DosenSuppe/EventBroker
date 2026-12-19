@@ -9,10 +9,16 @@ export type RateLimit = {
 
 
 RateLimit.New = function(config: any): RateLimit
-	return setmetatable({
+	local ratelimit = setmetatable({
 		config = config,
 		playerRateLimits = {}
 	} :: RateLimit, RateLimit)
+
+	game:GetService("Players").PlayerRemoving:Connect(function(pPlayer)
+		ratelimit.playerRateLimits[pPlayer.UserId] = nil
+	end)
+
+	return ratelimit
 end
 
 function RateLimit.CheckRateLimit(self: RateLimit, pUserId: number): boolean

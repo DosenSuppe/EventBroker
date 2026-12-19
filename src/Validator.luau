@@ -25,8 +25,12 @@ function Validator.CheckParamlist(self: Validator, pTrustedParamlist: { Paramete
 
 	for index, parameter in pTrustedParamlist do
 		local givenParam: any = pGivenParamlist[index]
+		local givenType = typeof(givenParam)
 
-		if not (typeof(givenParam) == parameter._type or typeof(givenParam) == "nil" and parameter._isOptional) then
+		local typeMatches = givenType == parameter._type or (parameter._type == "any" and givenType ~= "nil")
+		local isAllowedNil = givenType == "nil" and parameter._isOptional
+
+		if not (typeMatches or isAllowedNil) then
 			table.insert(infoMessages, {
 				Type = "Warning",
 				Message = `Type mismatch at variable '{parameter.Name}' - Type given: {tostring(typeof(givenParam))}, expected: {parameter._type}!`

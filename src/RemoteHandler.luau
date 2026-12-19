@@ -112,7 +112,9 @@ local function HandleRemoteCall(
 	end
 
 	if (pParamlist) then
-		logEntry.EventLogs = self.Validator:CheckParamlist(pParamlist, givenParams)
+		for _, message in self.Validator:CheckParamlist(pParamlist, givenParams) do
+			table.insert(logEntry.EventLogs, message)
+		end
 
 		local minParamCount: number, maxParamCount: number = self.Validator:GetParamCount(id, pParamlist)
 

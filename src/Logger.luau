@@ -59,20 +59,18 @@ end
 ]]
 Logger.AddLogEntry = function(self: Logger, logEntry: IRemoteLog): number
 	local index = self.LogNextIndex
-
-	-- Clean up old log if we're overwriting
 	local oldLog = self.LogHistory[index]
 	
-	if oldLog and oldLog.LogId then
-		self.UsedLogIds[oldLog.LogId] = nil
+	if (oldLog) then
+		if (oldLog.LogId) then
+			self.UsedLogIds[oldLog.LogId] = nil
+		end
+	else
+		self.LogCount += 1
 	end
 
 	self.LogHistory[index] = logEntry
 	self.LogNextIndex = (self.LogNextIndex % self.Config._maxLogCount) + 1
-
-	if self.LogCount < self.Config._maxLogCount then
-		self.LogCount += 1
-	end
 
 	return index
 end

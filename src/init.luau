@@ -151,6 +151,18 @@ function EventBroker.AddMessage(pLogId: number, pMessage: LogMessage): nil
 	return logger:AddMessage(pLogId, pMessage)
 end
 
+function EventBroker.LogInfo(pLogId: number, pMessage: string): nil
+	return logger:AddMessage(pLogId, EventBroker.CreateMessage(pMessage, "Info"))
+end
+
+function EventBroker.LogWarning(pLogId: number, pMessage: string): nil
+	return logger:AddMessage(pLogId, EventBroker.CreateMessage(pMessage, "Warning"))
+end
+
+function EventBroker.LogError(pLogId: number, pMessage: string): nil
+	return logger:AddMessage(pLogId, EventBroker.CreateMessage(pMessage, "Error"))
+end
+
 function EventBroker.RetrieveLogs()
 	return logger:RetrieveLogs()
 end

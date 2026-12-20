@@ -2,10 +2,14 @@
 
 local RateLimit = {}
 RateLimit.__index = RateLimit
+
+type PlayerRateLimit = {count: number, resetTime: number}
+
 export type RateLimit = {
 	config: any,
-	playerRateLimits: {[number]: {count: number, resetTime: number}},
+	playerRateLimits: {[number]: PlayerRateLimit},
 } & typeof(RateLimit)
+
 
 
 RateLimit.New = function(config: any): RateLimit
@@ -40,6 +44,13 @@ function RateLimit.CheckRateLimit(self: RateLimit, pUserId: number): boolean
 	end
 
 	return false
+end
+
+function RateLimit.GetPlayerRateLimitStats(self: RateLimit, pUserId: number): PlayerRateLimit
+	return self.playerRateLimits[pUserId] or {
+		count = 1,
+		resetTime = os.time() + self.config.RateLimitWindow
+	}
 end
 
 function RateLimit.GetRateLimitStats(self: RateLimit): {rateLimitedUsers: number}

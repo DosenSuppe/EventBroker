@@ -52,6 +52,12 @@ local function HandleRemoteCall(
 ): any?
 
 	if (self.RateLimit:CheckRateLimit(pSender.UserId)) then
+		local userRateLimit = self.RateLimit:GetPlayerRateLimitStats(pSender.UserId)
+
+		if (userRateLimit.count > self.RateLimit.config.RateLimitMaxRequests + 1) then
+			return nil
+		end
+
 		local logId: string = self.Logger:GenerateLogId()
 
 		local logEntry: IRemoteLog = {
@@ -61,7 +67,7 @@ local function HandleRemoteCall(
 			['LogId'] = logId,
 			['EventLogs'] = {{
 				Type = "Error",
-				Message = "Rate limit exceeded - request blocked"
+				Message = "Rate limit exceeded - further requests in this window are blocked without logging"
 			}},
 			['Paramlist'] = {},
 			['GivenParams'] = {},

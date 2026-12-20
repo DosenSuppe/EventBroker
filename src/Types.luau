@@ -61,6 +61,7 @@ export type Parameter = {
 }
 
 export type RegisterInfo = {
+	Strict: boolean?,
 	ForceLogging: boolean?,
 	Parameters: { Parameter }?
 }

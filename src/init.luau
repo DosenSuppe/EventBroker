@@ -110,8 +110,8 @@ function EventBroker.RegisterRemote(pRemote: Remote, pCallback: Callback, pRegis
 	local registerInfo: RegisterInfo = pRegisterInfo or {}
 
 	local disconnectHandler = if (pRemote:IsA("BaseRemoteEvent"))
-		then remoteHandler:RegisterRemoteEvent(pRemote, pCallback, registerInfo.Parameters, registerInfo.ForceLogging)
-		else remoteHandler:RegisterRemoteFunction(pRemote, pCallback, registerInfo.Parameters, registerInfo.ForceLogging)
+		then remoteHandler:RegisterRemoteEvent(pRemote, pCallback, registerInfo)
+		else remoteHandler:RegisterRemoteFunction(pRemote, pCallback, registerInfo)
 
 	return disconnectHandler
 end
@@ -125,7 +125,10 @@ end
 function EventBroker.RegisterRemoteEvent(pRemoteEvent: RemoteEvent, pCallback: (pPlayer: Player, pLogIdx: number, ...any) -> (), pParamlist: {string}?, pForceLogging: boolean?): nil
 	local convertedParamlist = Parameter.ConvertLegacyParamlist(pParamlist or  {})
 	
-	remoteHandler:RegisterRemoteEvent(pRemoteEvent, pCallback, convertedParamlist, pForceLogging)
+	remoteHandler:RegisterRemoteEvent(pRemoteEvent, pCallback, {
+		Parameters = convertedParamlist, 
+		ForceLogging = pForceLogging
+	})
 	
 	return nil
 end
@@ -141,8 +144,11 @@ end
 function EventBroker.RegisterRemoteFunction(pRemoteFunction: RemoteFunction, pCallback: any, pParamlist: {string}?, pForceLogging: boolean?): nil
 	local convertedParamlist = Parameter.ConvertLegacyParamlist(pParamlist or {})
 	
-	remoteHandler:RegisterRemoteFunction(pRemoteFunction, pCallback, convertedParamlist, pForceLogging)
-	
+	remoteHandler:RegisterRemoteFunction(pRemoteFunction, pCallback, {
+		Parameters = convertedParamlist, 
+		ForceLogging = pForceLogging
+	})
+
 	return nil
 end
 

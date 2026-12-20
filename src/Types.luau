@@ -2,6 +2,8 @@
 
 export type LogMessageType = "Info" | "Warning" | "Error"
 
+export type Remote = RemoteEvent | UnreliableRemoteEvent | RemoteFunction
+
 export type LogMessage = {
 	Type: LogMessageType,
 	Message: string
@@ -10,7 +12,7 @@ export type LogMessage = {
 -- Type `IRemoteLog` is outdated, use type `RemoteLog` instead!
 --- @deprecated
 export type IRemoteLog = {
-	Type: "RemoteEvent" | "RemoteFunction",
+	Type: "RemoteEvent" | "UnreliableRemoteEvent" | "RemoteFunction",
 	EventOrigin: string,
 	Sender: number,
 	LogId: string,

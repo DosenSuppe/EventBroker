@@ -1,6 +1,6 @@
 # EventBroker
 
-Server-side handling, validation and logging for Roblox `RemoteEvent`s and `RemoteFunction`s.
+Server-side handling, validation and logging for Roblox `RemoteEvent`s, `UnreliableRemoteEvent`s, and `RemoteFunction`s.
 
 You register a callback for each remote. EventBroker then wraps every request from a client with per-player rate limiting, per-remote middleware and parameter type checks. It also keeps a log of the requests that went wrong, so you can see who sent what and why it was rejected.
 
@@ -58,7 +58,7 @@ end, {
 
 For every request to a registered remote, EventBroker goes through these steps in order:
 
-1. **Rate limit.** If the player has sent more than `RateLimitMaxRequests` requests (to any registered remote) in the current `RateLimitWindow`, the request is dropped and logged as an error.
+1. **Rate limit.** If the player has sent more than `RateLimitMaxRequests` requests (to any registered remote) in the current `RateLimitWindow`, the request is dropped. Only the first dropped request in each window is logged, as an error.
 2. **Log entry.** A log entry is created for the request.
 3. **Middleware.** The remote's middleware runs in the order it was added. If one returns `false` or raises an error, the request is blocked and the reason is logged.
 4. **Parameter checks.** The arguments are compared with the declared parameters. Mismatches and a wrong number of arguments are logged as warnings. **The request is not blocked.**
@@ -72,12 +72,14 @@ For every request to a registered remote, EventBroker goes through these steps i
 local disconnect = EventBroker.RegisterRemote(remote, callback, registerInfo)
 ```
 
-- `remote` is a `RemoteEvent` or a `RemoteFunction`. `UnreliableRemoteEvent` isn't supported.
+- `remote` is a `RemoteEvent`, `UnreliableRemoteEvent`, or a `RemoteFunction`.
 - `callback` is called as `callback(player, logId, ...)`, with the client's arguments after `logId`. Use `logId` to attach messages to this request's log entry (see [Messages and assertions](#messages-and-assertions)).
-- `registerInfo` is an optional table with two fields, both needed for the type checker:
+- `registerInfo` is an optional table with two fields:
   - `Parameters`: the expected arguments (see [Parameters](#parameters)).
   - `ForceLogging`: if `true`, every request stays in the log, even ones without problems.
 - `disconnect()` stops EventBroker from handling the remote.
+
+Every call counts toward the per-player rate limit, which all remotes share. High-frequency remotes, such as unreliable position updates, use it up quickly: raise `RateLimitMaxRequests` or don't register them.
 
 For a `RemoteFunction`, the callback's return value is sent back to the client. If the request is blocked or the callback fails, the client receives `nil`. A `RemoteFunction` can only have one callback: registering it again throws an error; call `disconnect()` first to register it again.
 
@@ -208,7 +210,7 @@ Each entry has these fields:
 | Field | Content |
 | --- | --- |
 | `LogId` | a unique string ID |
-| `Type` | `"RemoteEvent"` or `"RemoteFunction"` |
+| `Type` | `"RemoteEvent"`, `"UnreliableRemoteEvent"`, or `"RemoteFunction"` |
 | `EventOrigin` | the remote's full name, e.g. `ReplicatedStorage.Remotes.Purchase` |
 | `Sender` | the player's `UserId` |
 | `Timestamp` | when the request arrived, in Unix seconds (`os.time()`) |
@@ -318,6 +320,7 @@ EventBroker currently starts its cleanup loop as soon as it's required. Still ca
 - **`Configure` has no effect:** the keys are PascalCase, e.g. `MaxLogCount`, not `maxLogCount`.
 - **The callback never runs:** look at the player's log entries with `RetrieveLogsBySender(player.UserId)`. The request may have been rate-limited or blocked by middleware.
 - **Errors in a callback don't appear in the output:** turn on `DebuggingMode` (on in Studio by default). The error and its traceback are always in the request's log entry.
+- **All of a player's remotes stop working for up to a minute:** the player hit the rate limit, which all remotes share. Check `GetStatistics().RateLimitedUsers`, and raise `RateLimitMaxRequests` if one remote sends very often.
 
 ## Contributing
 

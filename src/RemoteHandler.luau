@@ -179,7 +179,7 @@ local function HandleRemoteCall(
 		}
 	}
 
-	self.Hook:FireAll(eventDataLog)
+	self.Hook:Fire(pRemoteObject, pSender, eventDataLog)
 
 	return result
 end

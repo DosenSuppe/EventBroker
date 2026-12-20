@@ -11,6 +11,8 @@ type Parameter = Types.Parameter
 type Callback = Types.Callback
 type Disconnect = Types.Disconnect
 type EventDataLog = Types.EventDataLog
+type Remote = Types.Remote
+type RegisterInfo = Types.RegisterInfo
 
 local RemoteHandler = {}
 RemoteHandler.__index = RemoteHandler
@@ -20,7 +22,8 @@ export type RemoteHandler = {
 	Validator: any,
 	RateLimit: any,
 	Hook: Hook.Hook,
-	_registeredMiddlewares: {[RemoteEvent | RemoteFunction]: { Middleware }}
+	_registeredMiddlewares: {[Remote]: { Middleware }},
+	_registrations: {[Remote]: boolean}
 } & typeof(RemoteHandler)
 
 local function withTraceback(pError: any): string
@@ -33,7 +36,8 @@ RemoteHandler.New = function(pLogger: any, pValidator: any, pRateLimit: any, pHo
 		Validator = pValidator,
 		RateLimit = pRateLimit,
 		Hook = pHook or Hook.New(),
-		_registeredMiddlewares = {}
+		_registeredMiddlewares = {},
+		_registrations = {}
 	} :: RemoteHandler, RemoteHandler)
 end
 
@@ -43,25 +47,30 @@ end
 ]]
 local function HandleRemoteCall(
 	self: RemoteHandler,
-	pRemoteObject: RemoteEvent | RemoteFunction,
+	pRemoteObject: Remote,
 	pSender: Player,
 	pCallback: any,
-	pParamlist: { Parameter }?,
-	pForceLogging: boolean?,
+	pRegisterInfo: RegisterInfo,
 	...: any
 ): any?
 
 	if (self.RateLimit:CheckRateLimit(pSender.UserId)) then
+		local userRateLimit = self.RateLimit:GetPlayerRateLimitStats(pSender.UserId)
+
+		if (userRateLimit.count > self.RateLimit.config.RateLimitMaxRequests + 1) then
+			return nil
+		end
+
 		local logId: string = self.Logger:GenerateLogId()
 
 		local logEntry: IRemoteLog = {
-			['Type'] = pRemoteObject.ClassName :: "RemoteEvent" | "RemoteFunction",
+			['Type'] = pRemoteObject.ClassName :: "RemoteEvent" | "UnreliableRemoteEvent" | "RemoteFunction",
 			['EventOrigin'] = pRemoteObject:GetFullName(),
 			['Sender'] = pSender.UserId,
 			['LogId'] = logId,
 			['EventLogs'] = {{
 				Type = "Error",
-				Message = "Rate limit exceeded - request blocked"
+				Message = "Rate limit exceeded - further requests in this window are blocked without logging"
 			}},
 			['Paramlist'] = {},
 			['GivenParams'] = {},
@@ -76,13 +85,15 @@ local function HandleRemoteCall(
 	local logId: string = self.Logger:GenerateLogId()
 	local givenParams = {...}
 
+	local params = pRegisterInfo.Parameters
+
 	local logEntry: IRemoteLog = {
-		['Type'] = pRemoteObject.ClassName :: "RemoteEvent" | "RemoteFunction",
+		['Type'] = pRemoteObject.ClassName :: "RemoteEvent" | "UnreliableRemoteEvent" | "RemoteFunction",
 		['EventOrigin'] = pRemoteObject:GetFullName(),
 		['Sender'] = pSender.UserId,
 		['LogId'] = logId,
 		['EventLogs'] = {},
-		['Paramlist'] = pParamlist or {},
+		['Paramlist'] = params or {},
 		['GivenParams'] = givenParams,
 		['Timestamp'] = os.time()
 	}
@@ -118,12 +129,14 @@ local function HandleRemoteCall(
 		end
 	end
 
-	if (pParamlist) then
-		for _, message in self.Validator:CheckParamlist(pParamlist, givenParams) do
+	if (params) then
+		local messageCount = #logEntry.EventLogs
+
+		for _, message in self.Validator:CheckParamlist(params, givenParams) do
 			table.insert(logEntry.EventLogs, message)
 		end
 
-		local minParamCount: number, maxParamCount: number = self.Validator:GetParamCount(id, pParamlist)
+		local minParamCount: number, maxParamCount: number = self.Validator:GetParamCount(id, params)
 
 		if (#givenParams < minParamCount) then
 			self.Logger:AddMessage(id, {
@@ -135,6 +148,15 @@ local function HandleRemoteCall(
 				Type = "Warning",
 				Message = `Paramlist larger than expected - given: {#givenParams} expected at most: {maxParamCount}!`
 			})
+		end
+
+		if (pRegisterInfo.Strict and #logEntry.EventLogs > messageCount) then
+			self.Logger:AddMessage(id, {
+				Type = "Error",
+				Message = "Request rejected by strict mode"
+			})
+
+			return nil
 		end
 	end
 
@@ -156,7 +178,7 @@ local function HandleRemoteCall(
 
 	
 
-	if (#logEntry.EventLogs == 0 and not pForceLogging) then
+	if (#logEntry.EventLogs == 0 and not pRegisterInfo.ForceLogging) then
 		self.Logger:RemoveLogEntry(id)
 	end
 
@@ -173,47 +195,70 @@ local function HandleRemoteCall(
 		}
 	}
 
-	self.Hook:FireAll(eventDataLog)
+	self.Hook:Fire(pRemoteObject, pSender, eventDataLog)
 
 	return result
 end
 
 --[[
-	Registers a RemoteEvent to the broker
+	Registers a RemoteEvent to the broker.
+
+	Throws error on double registration
 ]]
 RemoteHandler.RegisterRemoteEvent = function(
 	self: RemoteHandler,
-	pRemoteEvent: RemoteEvent, 
+	pRemoteEvent: RemoteEvent | UnreliableRemoteEvent, 
 	pCallback: Callback, 
-	pParamlist: { Parameter }?, 
-	pForceLogging: boolean?
+	pRegisterInfo: RegisterInfo
 ): Disconnect
-	local connection = pRemoteEvent.OnServerEvent:Connect(function(pSender: Player, ...)
-		HandleRemoteCall(self, pRemoteEvent, pSender, pCallback, pParamlist, pForceLogging, ...)
+	if (self._registrations[pRemoteEvent]) then
+		error(`[EventBroker] {pRemoteEvent.ClassName} {pRemoteEvent:GetFullName()} has already been registered!`, 3)
+	end
+
+	local connection = (pRemoteEvent :: RemoteEvent).OnServerEvent:Connect(function(pSender: Player, ...)
+		HandleRemoteCall(self, pRemoteEvent, pSender, pCallback, pRegisterInfo, ...)
 	end)
 
+	self._registrations[pRemoteEvent] = true
+
 	return function()
+		if not (self._registrations[pRemoteEvent]) then
+			return
+		end
+
 		connection:Disconnect()
+		self._registrations[pRemoteEvent] = nil
 	end
 end
 
 --[[
 	Registers a RemoteFunction to the broker
+
+	Throws error on double registration
 ]]
 RemoteHandler.RegisterRemoteFunction = function(
 	self: RemoteHandler,
 	pRemoteFunction: RemoteFunction, 
 	pCallback: Callback, 
-	pParamlist: { Parameter }?, 
-	pForceLogging: boolean?
+	pRegisterInfo: RegisterInfo
 ): Disconnect
-
-	pRemoteFunction.OnServerInvoke = function(pSender: Player, ...): any
-		return HandleRemoteCall(self, pRemoteFunction, pSender, pCallback, pParamlist, pForceLogging, ...)
+	if (self._registrations[pRemoteFunction] ~= nil) then
+		error(`[EventBroker] RemoteFunction {pRemoteFunction:GetFullName()} has already been registered!`, 3)
 	end
 
+	pRemoteFunction.OnServerInvoke = function(pSender: Player, ...): any
+		return HandleRemoteCall(self, pRemoteFunction, pSender, pCallback, pRegisterInfo, ...)
+	end
+
+	self._registrations[pRemoteFunction] = true
+
 	return function()
+		if not (self._registrations[pRemoteFunction]) then
+			return
+		end
+
 		pRemoteFunction.OnServerInvoke = function()	end
+		self._registrations[pRemoteFunction] = nil
 	end
 end
 
@@ -222,7 +267,7 @@ end
 ]]
 function RemoteHandler.AddMiddleware(
 	self: RemoteHandler,
-	pRemote: RemoteEvent | RemoteFunction,
+	pRemote: Remote,
 	pMiddleware: Middleware
 ): nil
 
@@ -240,7 +285,7 @@ end
 ]]
 function RemoteHandler.RemoveMiddleware(
 	self: RemoteHandler,
-	pRemote: RemoteEvent | RemoteFunction,
+	pRemote: Remote,
 	pMiddleware: Middleware
 ): nil
 	local middlewares = self._registeredMiddlewares[pRemote]
@@ -269,7 +314,7 @@ end
 ]]
 function RemoteHandler.HookToPlayerEvent(
 	self: RemoteHandler,
-	pRemote: RemoteEvent | RemoteFunction,
+	pRemote: Remote,
 	pPlayer: Player,
 	pCallback: (pDataLog: EventDataLog) -> ()
 ): Disconnect

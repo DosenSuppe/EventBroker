@@ -2,6 +2,8 @@
 
 export type LogMessageType = "Info" | "Warning" | "Error"
 
+export type Remote = RemoteEvent | UnreliableRemoteEvent | RemoteFunction
+
 export type LogMessage = {
 	Type: LogMessageType,
 	Message: string
@@ -10,7 +12,7 @@ export type LogMessage = {
 -- Type `IRemoteLog` is outdated, use type `RemoteLog` instead!
 --- @deprecated
 export type IRemoteLog = {
-	Type: "RemoteEvent" | "RemoteFunction",
+	Type: "RemoteEvent" | "UnreliableRemoteEvent" | "RemoteFunction",
 	EventOrigin: string,
 	Sender: number,
 	LogId: string,
@@ -59,8 +61,9 @@ export type Parameter = {
 }
 
 export type RegisterInfo = {
-	ForceLogging: boolean,
-	Parameters: { Parameter }
+	Strict: boolean?,
+	ForceLogging: boolean?,
+	Parameters: { Parameter }?
 }
 
 export type Callback = (pPlayer: Player, pLogIndex: number, ...any) -> any

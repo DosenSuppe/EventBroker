@@ -3,11 +3,12 @@
 local Types = require(script.Parent.Types)
 type EventDataLog = Types.EventDataLog
 type Disconnect = Types.Disconnect
+type Remote = Types.Remote
 
 export type HookCallback = (pDataLog: EventDataLog) -> ()
 
 export type HookEntry = {
-	Remote: RemoteEvent | RemoteFunction,
+	Remote: Remote,
 	Player: Player,
 	Callback: HookCallback
 }
@@ -23,9 +24,15 @@ export type Hook = {
 	Creates a new Hook manager instance
 ]]
 function Hook.New(): Hook
-	return setmetatable({
+	local hook = setmetatable({
 		_hooks = {} :: { HookEntry },
 	} :: Hook, Hook)
+
+	game:GetService("Players").PlayerRemoving:Connect(function(pPlayer)
+		hook:RemovePlayerHooks(pPlayer)
+	end)
+
+	return hook
 end
 
 --[[
@@ -34,7 +41,7 @@ end
 ]]
 function Hook.Register(
 	self: Hook,
-	pRemote: RemoteEvent | RemoteFunction,
+	pRemote: Remote,
 	pPlayer: Player,
 	pCallback: HookCallback
 ): Disconnect
@@ -70,7 +77,7 @@ end
 ]]
 function Hook.Fire(
 	self: Hook,
-	pRemote: RemoteEvent | RemoteFunction,
+	pRemote: Remote,
 	pPlayer: Player,
 	pDataLog: EventDataLog
 ): ()

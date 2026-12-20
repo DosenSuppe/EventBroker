@@ -35,6 +35,8 @@ jobs:
       - name: Install tools from aftman.toml
         uses: CompeyDev/setup-rokit@v0.2.2
 
+      # WALLY_AUTH_TOKEN must be a token from `wally login` (stored in ~/.wally/auth.toml).
+      # The registry rejects GitHub personal access tokens.
       - name: Log in to Wally
         if: github.ref_name == 'main'
         env:

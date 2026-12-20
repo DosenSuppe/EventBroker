@@ -26,6 +26,7 @@ export type EventDataLog = Types.EventDataLog
 export type HookCallback = Types.HookCallback
 export type PackageInfo = Types.PackageInfo
 export type EventBrokerStatistics = Types.EventBrokerStatistics
+export type Remote = Types.Remote
 
 local EventBroker = {}
 
@@ -84,7 +85,7 @@ EventBroker.GetDataByteSize = PacketSizeCounter.GetDataByteSize
 --[[
 	Connect a hook that allows you to listen to someone's Network traffic
 ]]
-function EventBroker.HookToPlayerEvent(pRemote: RemoteEvent | RemoteFunction, pPlayer: Player, pCallback: (pDataLog: Types.EventDataLog) -> ()): Disconnect
+function EventBroker.HookToPlayerEvent(pRemote: Remote, pPlayer: Player, pCallback: (pDataLog: Types.EventDataLog) -> ()): Disconnect
 	return remoteHandler:HookToPlayerEvent(pRemote, pPlayer, pCallback)
 end
 
@@ -98,25 +99,36 @@ end
 
 --[[
 	Registers a callback to an Remote-Object with RegisterInfo.
+
+	Returns disconnection handle
+
+	Throws error on double-registration
 ]]
-function EventBroker.RegisterRemote(pRemote: RemoteEvent | RemoteFunction, pCallback: Callback, pRegisterInfo: RegisterInfo): Disconnect
-	assert(pRemote:IsA("RemoteEvent") or pRemote:IsA("RemoteFunction"), "You can only register RemoteEvents or RemoteFunctions!")
+function EventBroker.RegisterRemote(pRemote: Remote, pCallback: Callback, pRegisterInfo: RegisterInfo?): Disconnect
+	assert(pRemote:IsA("BaseRemoteEvent") or pRemote:IsA("RemoteFunction"), "You can only register RemoteEvents, UnreliableRemoteEvents, or RemoteFunctions!")
 	
-	local disconnectHandler = if (pRemote:IsA("RemoteEvent"))
-		then remoteHandler:RegisterRemoteEvent(pRemote, pCallback, pRegisterInfo.Parameters, pRegisterInfo.ForceLogging)
-		else remoteHandler:RegisterRemoteFunction(pRemote, pCallback, pRegisterInfo.Parameters, pRegisterInfo.ForceLogging)
+	local registerInfo: RegisterInfo = pRegisterInfo or {}
+
+	local disconnectHandler = if (pRemote:IsA("BaseRemoteEvent"))
+		then remoteHandler:RegisterRemoteEvent(pRemote, pCallback, registerInfo)
+		else remoteHandler:RegisterRemoteFunction(pRemote, pCallback, registerInfo)
 
 	return disconnectHandler
 end
 
 --[[
 	Registers a callback to an RemoteEvent object.
+	
+	Throws error on double-registration
 	]]
 --- @deprecated
 function EventBroker.RegisterRemoteEvent(pRemoteEvent: RemoteEvent, pCallback: (pPlayer: Player, pLogIdx: number, ...any) -> (), pParamlist: {string}?, pForceLogging: boolean?): nil
 	local convertedParamlist = Parameter.ConvertLegacyParamlist(pParamlist or  {})
 	
-	remoteHandler:RegisterRemoteEvent(pRemoteEvent, pCallback, convertedParamlist, pForceLogging)
+	remoteHandler:RegisterRemoteEvent(pRemoteEvent, pCallback, {
+		Parameters = convertedParamlist, 
+		ForceLogging = pForceLogging
+	})
 	
 	return nil
 end
@@ -126,23 +138,27 @@ end
 
 	Returns Disconnector
 
+	Throws error on double-registration
 	]]
 --- @deprecated
 function EventBroker.RegisterRemoteFunction(pRemoteFunction: RemoteFunction, pCallback: any, pParamlist: {string}?, pForceLogging: boolean?): nil
 	local convertedParamlist = Parameter.ConvertLegacyParamlist(pParamlist or {})
 	
-	remoteHandler:RegisterRemoteFunction(pRemoteFunction, pCallback, convertedParamlist, pForceLogging)
-	
+	remoteHandler:RegisterRemoteFunction(pRemoteFunction, pCallback, {
+		Parameters = convertedParamlist, 
+		ForceLogging = pForceLogging
+	})
+
 	return nil
 end
 
 -- Middleware functions
 
-function EventBroker.AddMiddleware(pRemote: RemoteEvent | RemoteFunction, pMiddleware: Middleware): nil
+function EventBroker.AddMiddleware(pRemote: Remote, pMiddleware: Middleware): nil
 	return remoteHandler:AddMiddleware(pRemote, pMiddleware)
 end
 
-function EventBroker.RemoveMiddleware(pRemote: RemoteEvent | RemoteFunction, pMiddleware: Middleware): nil
+function EventBroker.RemoveMiddleware(pRemote: Remote, pMiddleware: Middleware): nil
 	return remoteHandler:RemoveMiddleware(pRemote, pMiddleware)
 end
 

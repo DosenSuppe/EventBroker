@@ -59,8 +59,8 @@ export type Parameter = {
 }
 
 export type RegisterInfo = {
-	ForceLogging: boolean,
-	Parameters: { Parameter }
+	ForceLogging: boolean?,
+	Parameters: { Parameter }?
 }
 
 export type Callback = (pPlayer: Player, pLogIndex: number, ...any) -> any

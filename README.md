@@ -74,12 +74,12 @@ local disconnect = EventBroker.RegisterRemote(remote, callback, registerInfo)
 
 - `remote` is a `RemoteEvent` or a `RemoteFunction`. `UnreliableRemoteEvent` isn't supported.
 - `callback` is called as `callback(player, logId, ...)`, with the client's arguments after `logId`. Use `logId` to attach messages to this request's log entry (see [Messages and assertions](#messages-and-assertions)).
-- `registerInfo` is a table with two fields, both needed for the type checker:
+- `registerInfo` is an optional table with two fields, both needed for the type checker:
   - `Parameters`: the expected arguments (see [Parameters](#parameters)).
   - `ForceLogging`: if `true`, every request stays in the log, even ones without problems.
 - `disconnect()` stops EventBroker from handling the remote.
 
-For a `RemoteFunction`, the callback's return value is sent back to the client. If the request is blocked or the callback fails, the client receives `nil`. A `RemoteFunction` can only have one callback: registering it again replaces the previous one.
+For a `RemoteFunction`, the callback's return value is sent back to the client. If the request is blocked or the callback fails, the client receives `nil`. A `RemoteFunction` can only have one callback: registering it again throws an error; call `disconnect()` first to register it again.
 
 ```lua
 EventBroker.RegisterRemote(ReplicatedStorage.Remotes.GetStat, function(player, logId, statName)
@@ -318,7 +318,6 @@ EventBroker currently starts its cleanup loop as soon as it's required. Still ca
 - **`Configure` has no effect:** the keys are PascalCase, e.g. `MaxLogCount`, not `maxLogCount`.
 - **The callback never runs:** look at the player's log entries with `RetrieveLogsBySender(player.UserId)`. The request may have been rate-limited or blocked by middleware.
 - **Errors in a callback don't appear in the output:** turn on `DebuggingMode` (on in Studio by default). The error and its traceback are always in the request's log entry.
-- **Type errors when passing `registerInfo`:** include both `Parameters` and `ForceLogging`.
 
 ## Contributing
 

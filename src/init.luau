@@ -103,12 +103,14 @@ end
 
 	Throws error on double-registration
 ]]
-function EventBroker.RegisterRemote(pRemote: RemoteEvent | RemoteFunction, pCallback: Callback, pRegisterInfo: RegisterInfo): Disconnect
+function EventBroker.RegisterRemote(pRemote: RemoteEvent | RemoteFunction, pCallback: Callback, pRegisterInfo: RegisterInfo?): Disconnect
 	assert(pRemote:IsA("RemoteEvent") or pRemote:IsA("RemoteFunction"), "You can only register RemoteEvents or RemoteFunctions!")
 	
+	local registerInfo: RegisterInfo = pRegisterInfo or {}
+
 	local disconnectHandler = if (pRemote:IsA("RemoteEvent"))
-		then remoteHandler:RegisterRemoteEvent(pRemote, pCallback, pRegisterInfo.Parameters, pRegisterInfo.ForceLogging)
-		else remoteHandler:RegisterRemoteFunction(pRemote, pCallback, pRegisterInfo.Parameters, pRegisterInfo.ForceLogging)
+		then remoteHandler:RegisterRemoteEvent(pRemote, pCallback, registerInfo.Parameters, registerInfo.ForceLogging)
+		else remoteHandler:RegisterRemoteFunction(pRemote, pCallback, registerInfo.Parameters, registerInfo.ForceLogging)
 
 	return disconnectHandler
 end

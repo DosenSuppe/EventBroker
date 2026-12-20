@@ -12,6 +12,7 @@ type Callback = Types.Callback
 type Disconnect = Types.Disconnect
 type EventDataLog = Types.EventDataLog
 type Remote = Types.Remote
+type RegisterInfo = Types.RegisterInfo
 
 local RemoteHandler = {}
 RemoteHandler.__index = RemoteHandler
@@ -49,8 +50,7 @@ local function HandleRemoteCall(
 	pRemoteObject: Remote,
 	pSender: Player,
 	pCallback: any,
-	pParamlist: { Parameter }?,
-	pForceLogging: boolean?,
+	pRegisterInfo: RegisterInfo,
 	...: any
 ): any?
 
@@ -85,13 +85,15 @@ local function HandleRemoteCall(
 	local logId: string = self.Logger:GenerateLogId()
 	local givenParams = {...}
 
+	local params = pRegisterInfo.Parameters
+
 	local logEntry: IRemoteLog = {
 		['Type'] = pRemoteObject.ClassName :: "RemoteEvent" | "UnreliableRemoteEvent" | "RemoteFunction",
 		['EventOrigin'] = pRemoteObject:GetFullName(),
 		['Sender'] = pSender.UserId,
 		['LogId'] = logId,
 		['EventLogs'] = {},
-		['Paramlist'] = pParamlist or {},
+		['Paramlist'] = params or {},
 		['GivenParams'] = givenParams,
 		['Timestamp'] = os.time()
 	}
@@ -127,12 +129,14 @@ local function HandleRemoteCall(
 		end
 	end
 
-	if (pParamlist) then
-		for _, message in self.Validator:CheckParamlist(pParamlist, givenParams) do
+	if (params) then
+		local messageCount = #logEntry.EventLogs
+
+		for _, message in self.Validator:CheckParamlist(params, givenParams) do
 			table.insert(logEntry.EventLogs, message)
 		end
 
-		local minParamCount: number, maxParamCount: number = self.Validator:GetParamCount(id, pParamlist)
+		local minParamCount: number, maxParamCount: number = self.Validator:GetParamCount(id, params)
 
 		if (#givenParams < minParamCount) then
 			self.Logger:AddMessage(id, {
@@ -144,6 +148,15 @@ local function HandleRemoteCall(
 				Type = "Warning",
 				Message = `Paramlist larger than expected - given: {#givenParams} expected at most: {maxParamCount}!`
 			})
+		end
+
+		if (pRegisterInfo.Strict and #logEntry.EventLogs > messageCount) then
+			self.Logger:AddMessage(id, {
+				Type = "Error",
+				Message = "Request rejected by strict mode"
+			})
+
+			return nil
 		end
 	end
 
@@ -165,7 +178,7 @@ local function HandleRemoteCall(
 
 	
 
-	if (#logEntry.EventLogs == 0 and not pForceLogging) then
+	if (#logEntry.EventLogs == 0 and not pRegisterInfo.ForceLogging) then
 		self.Logger:RemoveLogEntry(id)
 	end
 
@@ -196,15 +209,14 @@ RemoteHandler.RegisterRemoteEvent = function(
 	self: RemoteHandler,
 	pRemoteEvent: RemoteEvent | UnreliableRemoteEvent, 
 	pCallback: Callback, 
-	pParamlist: { Parameter }?, 
-	pForceLogging: boolean?
+	pRegisterInfo: RegisterInfo
 ): Disconnect
 	if (self._registrations[pRemoteEvent]) then
 		error(`[EventBroker] {pRemoteEvent.ClassName} {pRemoteEvent:GetFullName()} has already been registered!`, 3)
 	end
 
 	local connection = (pRemoteEvent :: RemoteEvent).OnServerEvent:Connect(function(pSender: Player, ...)
-		HandleRemoteCall(self, pRemoteEvent, pSender, pCallback, pParamlist, pForceLogging, ...)
+		HandleRemoteCall(self, pRemoteEvent, pSender, pCallback, pRegisterInfo, ...)
 	end)
 
 	self._registrations[pRemoteEvent] = true
@@ -228,15 +240,14 @@ RemoteHandler.RegisterRemoteFunction = function(
 	self: RemoteHandler,
 	pRemoteFunction: RemoteFunction, 
 	pCallback: Callback, 
-	pParamlist: { Parameter }?, 
-	pForceLogging: boolean?
+	pRegisterInfo: RegisterInfo
 ): Disconnect
 	if (self._registrations[pRemoteFunction] ~= nil) then
 		error(`[EventBroker] RemoteFunction {pRemoteFunction:GetFullName()} has already been registered!`, 3)
 	end
 
 	pRemoteFunction.OnServerInvoke = function(pSender: Player, ...): any
-		return HandleRemoteCall(self, pRemoteFunction, pSender, pCallback, pParamlist, pForceLogging, ...)
+		return HandleRemoteCall(self, pRemoteFunction, pSender, pCallback, pRegisterInfo, ...)
 	end
 
 	self._registrations[pRemoteFunction] = true

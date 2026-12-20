@@ -61,7 +61,7 @@ For every request to a registered remote, EventBroker goes through these steps i
 1. **Rate limit.** If the player has sent more than `RateLimitMaxRequests` requests (to any registered remote) in the current `RateLimitWindow`, the request is dropped. Only the first dropped request in each window is logged, as an error.
 2. **Log entry.** A log entry is created for the request.
 3. **Middleware.** The remote's middleware runs in the order it was added. If one returns `false` or raises an error, the request is blocked and the reason is logged.
-4. **Parameter checks.** The arguments are compared with the declared parameters. Mismatches and a wrong number of arguments are logged as warnings. **The request is not blocked.**
+4. **Parameter checks.** The arguments are compared with the declared parameters. Mismatches and a wrong number of arguments are logged as warnings. **The request is not blocked, unless `Strict` is set.**
 5. **Callback.** Your callback runs. If it raises an error, the error and its traceback are logged, and printed to the output in debugging mode.
 6. **Cleanup.** If no messages were added to the entry and `ForceLogging` is off, the entry is removed again. The log only keeps requests that had problems.
 7. **Hooks.** Hooks for this player and remote receive the request.
@@ -77,6 +77,7 @@ local disconnect = EventBroker.RegisterRemote(remote, callback, registerInfo)
 - `registerInfo` is an optional table with two fields:
   - `Parameters`: the expected arguments (see [Parameters](#parameters)).
   - `ForceLogging`: if `true`, every request stays in the log, even ones without problems.
+  - `Strict`: if `true`, a request with wrong parameters is rejected. The callback doesn't run, the request stays in the log, and a `RemoteFunction` returns `nil` to the client. Only has an effect together with `Parameters`.
 - `disconnect()` stops EventBroker from handling the remote.
 
 Every call counts toward the per-player rate limit, which all remotes share. High-frequency remotes, such as unreliable position updates, use it up quickly: raise `RateLimitMaxRequests` or don't register them.
@@ -119,7 +120,7 @@ Parameters = {
 
 The `name` only appears in log messages.
 
-**Parameter checks only log; they don't block.** When a client sends the wrong types, a warning is logged and your callback still runs with the wrong values. Check every value your code relies on:
+**By default, parameter checks only log; they don't block.** Set `Strict = true` to reject requests with wrong parameters. Either way, check the values your code relies on, such as ranges: a type check doesn't catch NaN or a quantity of 1,000,000. When a client sends the wrong types, a warning is logged and your callback still runs with the wrong values. Check every value your code relies on:
 
 ```lua
 EventBroker.RegisterRemote(ReplicatedStorage.Remotes.Purchase, function(player, logId, itemId, quantity)

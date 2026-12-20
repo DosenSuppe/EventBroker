@@ -23,9 +23,15 @@ export type Hook = {
 	Creates a new Hook manager instance
 ]]
 function Hook.New(): Hook
-	return setmetatable({
+	local hook = setmetatable({
 		_hooks = {} :: { HookEntry },
 	} :: Hook, Hook)
+
+	game:GetService("Players").PlayerRemoving:Connect(function(pPlayer)
+		hook:RemovePlayerHooks(pPlayer)
+	end)
+
+	return hook
 end
 
 --[[

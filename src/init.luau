@@ -25,6 +25,7 @@ export type Middleware = Types.Middleware
 export type EventDataLog = Types.EventDataLog
 export type HookCallback = Types.HookCallback
 export type PackageInfo = Types.PackageInfo
+export type EventBrokerStatistics = Types.EventBrokerStatistics
 
 local EventBroker = {}
 
@@ -151,6 +152,18 @@ function EventBroker.AddMessage(pLogId: number, pMessage: LogMessage): nil
 	return logger:AddMessage(pLogId, pMessage)
 end
 
+function EventBroker.LogInfo(pLogId: number, pMessage: string): nil
+	return logger:AddMessage(pLogId, EventBroker.CreateMessage(pMessage, "Info"))
+end
+
+function EventBroker.LogWarning(pLogId: number, pMessage: string): nil
+	return logger:AddMessage(pLogId, EventBroker.CreateMessage(pMessage, "Warning"))
+end
+
+function EventBroker.LogError(pLogId: number, pMessage: string): nil
+	return logger:AddMessage(pLogId, EventBroker.CreateMessage(pMessage, "Error"))
+end
+
 function EventBroker.RetrieveLogs()
 	return logger:RetrieveLogs()
 end
@@ -210,7 +223,7 @@ function EventBroker.GetStatistics(): Types.EventBrokerStatistics
 		WarningLogs = logStats.WarningLogs,
 		RateLimitedUsers = rateLimitStats.rateLimitedUsers,
 		EventTypes = logStats.EventTypes
-	} :: Types.EventBrokerStatistics
+	}
 end
 
 
@@ -249,6 +262,8 @@ function EventBroker.Initialize(): nil
 			end
 		end
 	end)
+
+	return nil
 end
 
 -- REMOVE LINE BELOW WHEN MIGRATING TO `EventBroker.Initialize()` !

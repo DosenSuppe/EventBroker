@@ -5,7 +5,7 @@ local HttpService: HttpService = game:GetService("HttpService")
 
 type LogMessage = Types.LogMessage
 type IRemoteLog = Types.IRemoteLog
-type EventBrokerStatistics = Types.EventBrokerStatistics
+type LogStatistics = Types.LogStatistics
 
 local Logger = {}
 Logger.__index = Logger
@@ -228,8 +228,8 @@ end
 --[[
 	Get comprehensive statistics about the EventBroker
 ]]
-Logger.GetStatistics = function(self: Logger): EventBrokerStatistics
-	local eventBrokerStats: EventBrokerStatistics = {
+Logger.GetStatistics = function(self: Logger): LogStatistics
+	local eventBrokerStats: LogStatistics = {
 		TotalLogs = self.LogCount,
 		ErrorLogs = 0,
 		WarningLogs = 0,

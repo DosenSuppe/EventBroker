@@ -37,11 +37,19 @@ export type Disconnect = () -> ()
 
 export type Middleware = (pPlayer: Player, pLogId: number, ...any) -> boolean
 
-export type EventBrokerStatistics = {
+export type LogStatistics = {
 	TotalLogs: number,
 	ErrorLogs: number,
 	WarningLogs: number,
 	EventTypes: {[string]: number}
+}
+
+export type EventBrokerStatistics = {
+	TotalLogs: number,
+	ErrorLogs: number,
+	WarningLogs: number,
+	EventTypes: {[string]: number},
+	RateLimitedUsers: number
 }
 
 export type Parameter = {

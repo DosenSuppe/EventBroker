@@ -12,23 +12,20 @@ export type HookEntry = {
 	Callback: HookCallback
 }
 
-export type Hook = {
-	_hooks: { HookEntry },
-	Register: (self: Hook, pRemote: RemoteEvent | RemoteFunction, pPlayer: Player, pCallback: HookCallback) -> Disconnect,
-	Fire: (self: Hook, pRemote: RemoteEvent | RemoteFunction, pPlayer: Player, pDataLog: EventDataLog) -> (),
-	FireAll: (self: Hook, pDataLog: EventDataLog) -> ()
-}
-
 local Hook = {}
 Hook.__index = Hook
+
+export type Hook = {
+	_hooks: { HookEntry }
+} & typeof(Hook)
 
 --[[
 	Creates a new Hook manager instance
 ]]
 function Hook.New(): Hook
 	return setmetatable({
-		_hooks = {} :: { HookEntry }
-	}, Hook) :: Hook
+		_hooks = {} :: { HookEntry },
+	} :: Hook, Hook)
 end
 
 --[[

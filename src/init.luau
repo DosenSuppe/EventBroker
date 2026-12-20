@@ -25,6 +25,7 @@ export type Middleware = Types.Middleware
 export type EventDataLog = Types.EventDataLog
 export type HookCallback = Types.HookCallback
 export type PackageInfo = Types.PackageInfo
+export type EventBrokerStatistics = Types.EventBrokerStatistics
 
 local EventBroker = {}
 
@@ -222,7 +223,7 @@ function EventBroker.GetStatistics(): Types.EventBrokerStatistics
 		WarningLogs = logStats.WarningLogs,
 		RateLimitedUsers = rateLimitStats.rateLimitedUsers,
 		EventTypes = logStats.EventTypes
-	} :: Types.EventBrokerStatistics
+	}
 end
 
 

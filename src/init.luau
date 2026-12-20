@@ -26,6 +26,7 @@ export type EventDataLog = Types.EventDataLog
 export type HookCallback = Types.HookCallback
 export type PackageInfo = Types.PackageInfo
 export type EventBrokerStatistics = Types.EventBrokerStatistics
+export type Remote = Types.Remote
 
 local EventBroker = {}
 
@@ -84,7 +85,7 @@ EventBroker.GetDataByteSize = PacketSizeCounter.GetDataByteSize
 --[[
 	Connect a hook that allows you to listen to someone's Network traffic
 ]]
-function EventBroker.HookToPlayerEvent(pRemote: RemoteEvent | RemoteFunction, pPlayer: Player, pCallback: (pDataLog: Types.EventDataLog) -> ()): Disconnect
+function EventBroker.HookToPlayerEvent(pRemote: Remote, pPlayer: Player, pCallback: (pDataLog: Types.EventDataLog) -> ()): Disconnect
 	return remoteHandler:HookToPlayerEvent(pRemote, pPlayer, pCallback)
 end
 
@@ -103,12 +104,12 @@ end
 
 	Throws error on double-registration
 ]]
-function EventBroker.RegisterRemote(pRemote: RemoteEvent | RemoteFunction, pCallback: Callback, pRegisterInfo: RegisterInfo?): Disconnect
-	assert(pRemote:IsA("RemoteEvent") or pRemote:IsA("RemoteFunction"), "You can only register RemoteEvents or RemoteFunctions!")
+function EventBroker.RegisterRemote(pRemote: Remote, pCallback: Callback, pRegisterInfo: RegisterInfo?): Disconnect
+	assert(pRemote:IsA("BaseRemoteEvent") or pRemote:IsA("RemoteFunction"), "You can only register RemoteEvents, UnreliableRemoteEvents, or RemoteFunctions!")
 	
 	local registerInfo: RegisterInfo = pRegisterInfo or {}
 
-	local disconnectHandler = if (pRemote:IsA("RemoteEvent"))
+	local disconnectHandler = if (pRemote:IsA("BaseRemoteEvent"))
 		then remoteHandler:RegisterRemoteEvent(pRemote, pCallback, registerInfo.Parameters, registerInfo.ForceLogging)
 		else remoteHandler:RegisterRemoteFunction(pRemote, pCallback, registerInfo.Parameters, registerInfo.ForceLogging)
 
@@ -147,11 +148,11 @@ end
 
 -- Middleware functions
 
-function EventBroker.AddMiddleware(pRemote: RemoteEvent | RemoteFunction, pMiddleware: Middleware): nil
+function EventBroker.AddMiddleware(pRemote: Remote, pMiddleware: Middleware): nil
 	return remoteHandler:AddMiddleware(pRemote, pMiddleware)
 end
 
-function EventBroker.RemoveMiddleware(pRemote: RemoteEvent | RemoteFunction, pMiddleware: Middleware): nil
+function EventBroker.RemoveMiddleware(pRemote: Remote, pMiddleware: Middleware): nil
 	return remoteHandler:RemoveMiddleware(pRemote, pMiddleware)
 end
 

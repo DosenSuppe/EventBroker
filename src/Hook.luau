@@ -3,11 +3,12 @@
 local Types = require(script.Parent.Types)
 type EventDataLog = Types.EventDataLog
 type Disconnect = Types.Disconnect
+type Remote = Types.Remote
 
 export type HookCallback = (pDataLog: EventDataLog) -> ()
 
 export type HookEntry = {
-	Remote: RemoteEvent | RemoteFunction,
+	Remote: Remote,
 	Player: Player,
 	Callback: HookCallback
 }
@@ -40,7 +41,7 @@ end
 ]]
 function Hook.Register(
 	self: Hook,
-	pRemote: RemoteEvent | RemoteFunction,
+	pRemote: Remote,
 	pPlayer: Player,
 	pCallback: HookCallback
 ): Disconnect
@@ -76,7 +77,7 @@ end
 ]]
 function Hook.Fire(
 	self: Hook,
-	pRemote: RemoteEvent | RemoteFunction,
+	pRemote: Remote,
 	pPlayer: Player,
 	pDataLog: EventDataLog
 ): ()

@@ -3,6 +3,8 @@
 local EventBroker = require(game.ReplicatedStorage.Packages.EventBroker)
 local PurchaseRateLimit = require(script.Parent.PurchaseRateLimit)
 
+local Parameter = EventBroker.Parameter
+
 local PurchaseEvent: RemoteEvent = game.ReplicatedStorage.Purchase
 
 --- Purchase event
@@ -24,6 +26,9 @@ local function HandlePurchaseEvent(pPlayer: Player, pLogId: number, pProduct: st
 	return
 end
 
-EventBroker.RegisterRemoteEvent(PurchaseEvent, HandlePurchaseEvent, {"pProduct", "string"})
+EventBroker.RegisterRemote(PurchaseEvent, HandlePurchaseEvent, {
+	Parameters = { Parameter.String("pProduct") }
+})
+
 EventBroker.AddMiddleware(PurchaseEvent, PurchaseRateLimit)
 

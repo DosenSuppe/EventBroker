@@ -11,6 +11,7 @@ type Parameter = Types.Parameter
 type Callback = Types.Callback
 type Disconnect = Types.Disconnect
 type EventDataLog = Types.EventDataLog
+type Remote = Types.Remote
 
 local RemoteHandler = {}
 RemoteHandler.__index = RemoteHandler
@@ -20,8 +21,8 @@ export type RemoteHandler = {
 	Validator: any,
 	RateLimit: any,
 	Hook: Hook.Hook,
-	_registeredMiddlewares: {[RemoteEvent | RemoteFunction]: { Middleware }},
-	_registrations: {[RemoteEvent | RemoteFunction]: boolean}
+	_registeredMiddlewares: {[Remote]: { Middleware }},
+	_registrations: {[Remote]: boolean}
 } & typeof(RemoteHandler)
 
 local function withTraceback(pError: any): string
@@ -45,7 +46,7 @@ end
 ]]
 local function HandleRemoteCall(
 	self: RemoteHandler,
-	pRemoteObject: RemoteEvent | RemoteFunction,
+	pRemoteObject: Remote,
 	pSender: Player,
 	pCallback: any,
 	pParamlist: { Parameter }?,
@@ -63,7 +64,7 @@ local function HandleRemoteCall(
 		local logId: string = self.Logger:GenerateLogId()
 
 		local logEntry: IRemoteLog = {
-			['Type'] = pRemoteObject.ClassName :: "RemoteEvent" | "RemoteFunction",
+			['Type'] = pRemoteObject.ClassName :: "RemoteEvent" | "UnreliableRemoteEvent" | "RemoteFunction",
 			['EventOrigin'] = pRemoteObject:GetFullName(),
 			['Sender'] = pSender.UserId,
 			['LogId'] = logId,
@@ -85,7 +86,7 @@ local function HandleRemoteCall(
 	local givenParams = {...}
 
 	local logEntry: IRemoteLog = {
-		['Type'] = pRemoteObject.ClassName :: "RemoteEvent" | "RemoteFunction",
+		['Type'] = pRemoteObject.ClassName :: "RemoteEvent" | "UnreliableRemoteEvent" | "RemoteFunction",
 		['EventOrigin'] = pRemoteObject:GetFullName(),
 		['Sender'] = pSender.UserId,
 		['LogId'] = logId,
@@ -193,13 +194,13 @@ end
 ]]
 RemoteHandler.RegisterRemoteEvent = function(
 	self: RemoteHandler,
-	pRemoteEvent: RemoteEvent, 
+	pRemoteEvent: BaseRemoteEvent, 
 	pCallback: Callback, 
 	pParamlist: { Parameter }?, 
 	pForceLogging: boolean?
 ): Disconnect
 	if (self._registrations[pRemoteEvent]) then
-		error(`[EventBroker] RemoteEvent {pRemoteEvent:GetFullName()} has already been registered!`, 3)
+		error(`[EventBroker] {pRemoteEvent.ClassName} {pRemoteEvent:GetFullName()} has already been registered!`, 3)
 	end
 
 	local connection = pRemoteEvent.OnServerEvent:Connect(function(pSender: Player, ...)
@@ -255,7 +256,7 @@ end
 ]]
 function RemoteHandler.AddMiddleware(
 	self: RemoteHandler,
-	pRemote: RemoteEvent | RemoteFunction,
+	pRemote: Remote,
 	pMiddleware: Middleware
 ): nil
 
@@ -273,7 +274,7 @@ end
 ]]
 function RemoteHandler.RemoveMiddleware(
 	self: RemoteHandler,
-	pRemote: RemoteEvent | RemoteFunction,
+	pRemote: Remote,
 	pMiddleware: Middleware
 ): nil
 	local middlewares = self._registeredMiddlewares[pRemote]
@@ -302,7 +303,7 @@ end
 ]]
 function RemoteHandler.HookToPlayerEvent(
 	self: RemoteHandler,
-	pRemote: RemoteEvent | RemoteFunction,
+	pRemote: Remote,
 	pPlayer: Player,
 	pCallback: (pDataLog: EventDataLog) -> ()
 ): Disconnect

@@ -194,7 +194,7 @@ end
 ]]
 RemoteHandler.RegisterRemoteEvent = function(
 	self: RemoteHandler,
-	pRemoteEvent: BaseRemoteEvent, 
+	pRemoteEvent: RemoteEvent | UnreliableRemoteEvent, 
 	pCallback: Callback, 
 	pParamlist: { Parameter }?, 
 	pForceLogging: boolean?
@@ -203,7 +203,7 @@ RemoteHandler.RegisterRemoteEvent = function(
 		error(`[EventBroker] {pRemoteEvent.ClassName} {pRemoteEvent:GetFullName()} has already been registered!`, 3)
 	end
 
-	local connection = pRemoteEvent.OnServerEvent:Connect(function(pSender: Player, ...)
+	local connection = (pRemoteEvent :: RemoteEvent).OnServerEvent:Connect(function(pSender: Player, ...)
 		HandleRemoteCall(self, pRemoteEvent, pSender, pCallback, pParamlist, pForceLogging, ...)
 	end)
 

@@ -102,7 +102,7 @@ local function HandleRemoteCall(
 			})
 
 			if (self.Logger.Config.DebuggingMode) then
-				warn(`[EventBroker] Callback for {pRemoteObject:GetFullName()} failed: {tostring(shouldContinue)}`)
+				warn(`[EventBroker] Middleware for {pRemoteObject:GetFullName()} failed: {tostring(shouldContinue)}`)
 			end
 
 			return nil

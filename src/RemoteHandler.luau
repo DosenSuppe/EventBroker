@@ -20,7 +20,8 @@ export type RemoteHandler = {
 	Validator: any,
 	RateLimit: any,
 	Hook: Hook.Hook,
-	_registeredMiddlewares: {[RemoteEvent | RemoteFunction]: { Middleware }}
+	_registeredMiddlewares: {[RemoteEvent | RemoteFunction]: { Middleware }},
+	_registrations: {[RemoteEvent | RemoteFunction]: boolean}
 } & typeof(RemoteHandler)
 
 local function withTraceback(pError: any): string
@@ -33,7 +34,8 @@ RemoteHandler.New = function(pLogger: any, pValidator: any, pRateLimit: any, pHo
 		Validator = pValidator,
 		RateLimit = pRateLimit,
 		Hook = pHook or Hook.New(),
-		_registeredMiddlewares = {}
+		_registeredMiddlewares = {},
+		_registrations = {}
 	} :: RemoteHandler, RemoteHandler)
 end
 
@@ -185,7 +187,9 @@ local function HandleRemoteCall(
 end
 
 --[[
-	Registers a RemoteEvent to the broker
+	Registers a RemoteEvent to the broker.
+
+	Throws error on double registration
 ]]
 RemoteHandler.RegisterRemoteEvent = function(
 	self: RemoteHandler,
@@ -194,17 +198,30 @@ RemoteHandler.RegisterRemoteEvent = function(
 	pParamlist: { Parameter }?, 
 	pForceLogging: boolean?
 ): Disconnect
+	if (self._registrations[pRemoteEvent]) then
+		error(`[EventBroker] RemoteEvent {pRemoteEvent:GetFullName()} has already been registered!`, 3)
+	end
+
 	local connection = pRemoteEvent.OnServerEvent:Connect(function(pSender: Player, ...)
 		HandleRemoteCall(self, pRemoteEvent, pSender, pCallback, pParamlist, pForceLogging, ...)
 	end)
 
+	self._registrations[pRemoteEvent] = true
+
 	return function()
+		if not (self._registrations[pRemoteEvent]) then
+			return
+		end
+
 		connection:Disconnect()
+		self._registrations[pRemoteEvent] = nil
 	end
 end
 
 --[[
 	Registers a RemoteFunction to the broker
+
+	Throws error on double registration
 ]]
 RemoteHandler.RegisterRemoteFunction = function(
 	self: RemoteHandler,
@@ -213,13 +230,23 @@ RemoteHandler.RegisterRemoteFunction = function(
 	pParamlist: { Parameter }?, 
 	pForceLogging: boolean?
 ): Disconnect
+	if (self._registrations[pRemoteFunction] ~= nil) then
+		error(`[EventBroker] RemoteFunction {pRemoteFunction:GetFullName()} has already been registered!`, 3)
+	end
 
 	pRemoteFunction.OnServerInvoke = function(pSender: Player, ...): any
 		return HandleRemoteCall(self, pRemoteFunction, pSender, pCallback, pParamlist, pForceLogging, ...)
 	end
 
+	self._registrations[pRemoteFunction] = true
+
 	return function()
+		if not (self._registrations[pRemoteFunction]) then
+			return
+		end
+
 		pRemoteFunction.OnServerInvoke = function()	end
+		self._registrations[pRemoteFunction] = nil
 	end
 end
 

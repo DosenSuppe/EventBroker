@@ -98,6 +98,10 @@ end
 
 --[[
 	Registers a callback to an Remote-Object with RegisterInfo.
+
+	Returns disconnection handle
+
+	Throws error on double-registration
 ]]
 function EventBroker.RegisterRemote(pRemote: RemoteEvent | RemoteFunction, pCallback: Callback, pRegisterInfo: RegisterInfo): Disconnect
 	assert(pRemote:IsA("RemoteEvent") or pRemote:IsA("RemoteFunction"), "You can only register RemoteEvents or RemoteFunctions!")
@@ -111,6 +115,8 @@ end
 
 --[[
 	Registers a callback to an RemoteEvent object.
+	
+	Throws error on double-registration
 	]]
 --- @deprecated
 function EventBroker.RegisterRemoteEvent(pRemoteEvent: RemoteEvent, pCallback: (pPlayer: Player, pLogIdx: number, ...any) -> (), pParamlist: {string}?, pForceLogging: boolean?): nil
@@ -126,6 +132,7 @@ end
 
 	Returns Disconnector
 
+	Throws error on double-registration
 	]]
 --- @deprecated
 function EventBroker.RegisterRemoteFunction(pRemoteFunction: RemoteFunction, pCallback: any, pParamlist: {string}?, pForceLogging: boolean?): nil

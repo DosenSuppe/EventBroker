@@ -262,6 +262,8 @@ function EventBroker.Initialize(): nil
 			end
 		end
 	end)
+
+	return nil
 end
 
 -- REMOVE LINE BELOW WHEN MIGRATING TO `EventBroker.Initialize()` !

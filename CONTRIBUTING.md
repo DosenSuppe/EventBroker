@@ -48,11 +48,26 @@ EventBroker is then at `ReplicatedStorage.Packages.EventBroker`, as it would be 
 ## Rules
 
 - Don't change `version` in `wally.toml`. CI sets it from the git tag at release time.
-- Don't run `wally publish` locally. Releases come only from `main` through CI.
+- Don't run `wally publish` locally. Releases come only from `main` through CI, except
+  to recover a failed release (see below).
 - Require Wally dependencies only in `src/Dependencies.luau`.
 
 ## If a release fails
 
 The Wally publish runs before the tag is created. If publishing fails, no tag or GitHub
-release exists yet. Fix the cause (usually an expired `WALLY_AUTH_TOKEN`) and re-run
-the failed workflow.
+release exists yet. Fix the cause and re-run the failed workflow.
+
+The most likely cause is the `WALLY_AUTH_TOKEN` secret. It must be the token that
+`wally login` stores in `~/.wally/auth.toml`. The Wally registry only accepts tokens
+from its own GitHub login, so a GitHub personal access token is rejected.
+
+If a version is tagged but missing on Wally, publish it by hand from the tag.
+Re-running the workflow won't help, because the tag already exists:
+
+```sh
+git switch --detach v<version>
+# set version = "<version>" in wally.toml
+wally publish            # must print "Package published successfully!"
+git checkout -- wally.toml
+git switch dev
+```

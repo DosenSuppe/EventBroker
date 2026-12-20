@@ -23,7 +23,14 @@ bash scripts/check-package.sh
 
 if [ "$branch" = "main" ]; then
 	echo "Publishing dosensuppe/eventbroker@$version to Wally."
-	wally publish
+	# `wally publish` exits with 0 even when the registry rejects the upload (it only
+	# prints "Error: ..."), so look for its success message instead of the exit code.
+	output=$(wally publish 2>&1) || true
+	printf '%s\n' "$output"
+	if ! grep -q "Package published successfully" <<<"$output"; then
+		echo "wally publish failed, so no tag or release will be created." >&2
+		exit 1
+	fi
 else
 	echo "Prerelease $version on $branch: tagged only, not published to Wally."
 fi

@@ -137,16 +137,17 @@ local function HandleRemoteCall(
 		end
 
 		local minParamCount: number, maxParamCount: number = self.Validator:GetParamCount(id, params)
+		local givenParamCount: number = select("#", ...)
 
-		if (#givenParams < minParamCount) then
+		if (givenParamCount < minParamCount) then
 			self.Logger:AddMessage(id, {
 				Type = "Warning",
-				Message = `Paramlist shorter than expected - given: {#givenParams} expected at least: {minParamCount}!`
+				Message = `Paramlist shorter than expected - given: {givenParamCount} expected at least: {minParamCount}!`
 			})
-		elseif (#givenParams > maxParamCount) then
+		elseif (givenParamCount > maxParamCount) then
 			self.Logger:AddMessage(id, {
 				Type = "Warning",
-				Message = `Paramlist larger than expected - given: {#givenParams} expected at most: {maxParamCount}!`
+				Message = `Paramlist larger than expected - given: {givenParamCount} expected at most: {maxParamCount}!`
 			})
 		end
 

@@ -26,4 +26,7 @@ bash scripts/check-package.sh
 echo "==> Checking require paths"
 lune run scripts/check-requires.luau build/dev.rbxl
 
+echo "==> Running unit tests"
+lune run tests/run.luau
+
 echo "All checks passed."

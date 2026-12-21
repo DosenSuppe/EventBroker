@@ -6,7 +6,7 @@ local Parameter = {}
 
 
 Parameter.String = function(pName: string): Parameter
-    assert(typeof(pName) == "string", "Name of Paramter has to be a string!")
+    assert(typeof(pName) == "string", "Name of Parameter has to be a string!")
 
     return {
         _type = "string",
@@ -15,7 +15,7 @@ Parameter.String = function(pName: string): Parameter
 end
 
 Parameter.Number = function(pName: string): Parameter
-    assert(typeof(pName) == "string", "Name of Paramter has to be a string!")
+    assert(typeof(pName) == "string", "Name of Parameter has to be a string!")
 
     return {
         _type = "number",
@@ -24,7 +24,7 @@ Parameter.Number = function(pName: string): Parameter
 end
 
 Parameter.Boolean = function(pName: string): Parameter
-    assert(typeof(pName) == "string", "Name of Paramter has to be a string!")
+    assert(typeof(pName) == "string", "Name of Parameter has to be a string!")
 
     return {
         _type = "boolean",
@@ -33,7 +33,7 @@ Parameter.Boolean = function(pName: string): Parameter
 end
 
 Parameter.Table = function(pName: string): Parameter
-    assert(typeof(pName) == "string", "Name of Paramter has to be a string!")
+    assert(typeof(pName) == "string", "Name of Parameter has to be a string!")
 
     return {
         _type = "table",
@@ -42,7 +42,7 @@ Parameter.Table = function(pName: string): Parameter
 end
 
 Parameter.Any = function(pName: string): Parameter
-    assert(typeof(pName) == "string", "Name of Paramter has to be a string!")
+    assert(typeof(pName) == "string", "Name of Parameter has to be a string!")
 
     return {
         _type = "any",

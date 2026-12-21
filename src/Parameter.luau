@@ -51,8 +51,12 @@ Parameter.Any = function(pName: string): Parameter
 end
 
 Parameter.Optional = function(pParameter: Parameter): Parameter
-    pParameter._isOptional = true
-    return pParameter
+    assert(typeof(pParameter) == "table" and pParameter._type and pParameter.Name, "pParameter has to be of type 'Parameter'")
+
+    local param = table.clone(pParameter)
+    param._isOptional = true
+    
+    return param
 end
 
 --[[

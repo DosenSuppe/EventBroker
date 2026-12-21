@@ -44,4 +44,24 @@ return function(test)
 
         expect.truthy(param._isOptional, "optional parameter creation")
     end)
+
+    test("optional parameter on nil", function()
+        local loader = Loader.new()
+        local Parameter = loader.require("Parameter")
+
+        expect.errors(function()
+            Parameter.Optional(nil)
+        end, "pParameter has to be of type 'Parameter'")
+    end)
+
+    test("no shared state", function()
+        local loader = Loader.new()
+        local Parameter = loader.require("Parameter")
+
+        local p = Parameter.String("test")
+        local op = Parameter.Optional(p)
+
+        expect.truthy(op._isOptional, "optional parameter")
+        expect.truthy(p._isOptional == nil, "non-optional parameter")
+    end)
 end

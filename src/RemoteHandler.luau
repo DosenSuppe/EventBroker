@@ -221,11 +221,14 @@ RemoteHandler.RegisterRemoteEvent = function(
 	end)
 
 	self._registrations[pRemoteEvent] = true
+	local isConnected = true
 
 	return function()
-		if not (self._registrations[pRemoteEvent]) then
+		if not (isConnected) then
 			return
 		end
+
+		isConnected = false
 
 		connection:Disconnect()
 		self._registrations[pRemoteEvent] = nil
@@ -252,11 +255,14 @@ RemoteHandler.RegisterRemoteFunction = function(
 	end
 
 	self._registrations[pRemoteFunction] = true
+	local isConnected = true
 
 	return function()
-		if not (self._registrations[pRemoteFunction]) then
+		if not (isConnected) then
 			return
 		end
+
+		isConnected = false
 
 		pRemoteFunction.OnServerInvoke = function()	end
 		self._registrations[pRemoteFunction] = nil

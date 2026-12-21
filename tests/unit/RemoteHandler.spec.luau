@@ -436,4 +436,30 @@ return function(test)
 
 		expect.truthy(h.hasMessage("Paramlist larger than expected"), "warning")
 	end)
+
+	test("an old Disconnect keeps a newer event registration", function()
+		local h = Harness.new()
+		local remote = h.event("Buy")
+
+		local disconnectOld = h.handler:RegisterRemoteEvent(remote, function() end, {})
+		disconnectOld()
+		h.handler:RegisterRemoteEvent(remote, function() end, {})
+		disconnectOld()
+
+		expect.errors(function()
+			h.handler:RegisterRemoteEvent(remote, function() end, {})
+		end, "already been registered")
+	end)
+
+	test("an old Disconnect keeps a newer function callback", function()
+		local h = Harness.new()
+		local remote = h.remoteFunction("GetPrice")
+
+		local disconnectOld = h.handler:RegisterRemoteFunction(remote, function() return 1 end, {})
+		disconnectOld()
+		h.handler:RegisterRemoteFunction(remote, function() return 2 end, {})
+		disconnectOld()
+
+		expect.equal(remote.OnServerInvoke(h.player(1)), 2, "response")
+	end)
 end

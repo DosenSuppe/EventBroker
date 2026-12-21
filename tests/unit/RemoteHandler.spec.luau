@@ -427,4 +427,13 @@ return function(test)
 
 		expect.equal(fired, 1, "hook calls")
 	end)
+
+	test("a trailing nil counts as an extra argument", function()
+		local h = Harness.new()
+		local remote = registerEvent(h, "Buy", { Parameters = { parameter(h).String("item") } })
+
+		remote.OnServerEvent:Fire(h.player(1), "Apple", nil)
+
+		expect.truthy(h.hasMessage("Paramlist larger than expected"), "warning")
+	end)
 end

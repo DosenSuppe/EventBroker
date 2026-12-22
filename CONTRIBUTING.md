@@ -45,6 +45,16 @@ Wally package would contain, and check that every `require` path resolves in a l
 that matches a Wally install. To work in Studio, run `rojo serve dev.project.json`.
 EventBroker is then at `ReplicatedStorage.Packages.EventBroker`, as it would be in a game.
 
+Before a release, also run the Studio smoke test. It checks EventBroker with a real
+server and client:
+
+1. Run `rojo serve smoke.project.json` and connect from Studio.
+2. Press Play. The Output shows a PASS or FAIL line for each check, then
+   `[SmokeTest] done: N passed, M failed`.
+3. Press Stop. One last check runs when the player leaves.
+
+The scripts are in `tests/smoke/`.
+
 ## Rules
 
 - Don't change `version` in `wally.toml`. CI sets it from the git tag at release time.

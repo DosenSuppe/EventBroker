@@ -1,0 +1,30 @@
+{
+  "name": "EventBroker-Smoke",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "Packages": {
+        "$path": "Packages",
+        "EventBroker": {
+          "$path": "default.project.json"
+        }
+      }
+    },
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "SmokeTest": {
+        "$path": "tests/smoke/SmokeTest.server.luau"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "SmokeTest": {
+          "$path": "tests/smoke/SmokeTest.client.luau"
+        }
+      }
+    }
+  }
+}

@@ -140,7 +140,7 @@ local function HandleRemoteCall(
 			table.insert(logEntry.EventLogs, message)
 		end
 
-		local minParamCount: number, maxParamCount: number = self.Validator:GetParamCount(id, params)
+		local minParamCount: number, maxParamCount: number = self.Validator:GetParamCount(params)
 		local givenParamCount: number = select("#", ...)
 
 		if givenParamCount < minParamCount then

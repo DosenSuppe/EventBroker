@@ -53,7 +53,7 @@ end
 --[[
 	Returns the min count of parameters and the max count of parameters
 ]]
-function Validator.GetParamCount(self: Validator, _pLogId: number, pParamlist: { Parameter }): (number, number)
+function Validator.GetParamCount(self: Validator, pParamlist: { Parameter }): (number, number)
 	local size: number = 0
 	local minSize: number = 0
 

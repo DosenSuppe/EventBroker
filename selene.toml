@@ -1,0 +1,6 @@
+# Lints for src/ (checked by scripts/check.sh).
+std = "roblox"
+
+[config]
+# Dot-syntax methods name `self` explicitly; it's fine if they don't use it.
+unused_variable = { ignore_pattern = "^_|^self$" }

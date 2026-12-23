@@ -40,9 +40,12 @@ Install the tools once with `aftman install` (or `rokit install`), then run the 
 bash scripts/check.sh
 ```
 
-They install the Wally dependencies, build the package and the dev place, check what the
-Wally package would contain, and check that every `require` path resolves in a layout
-that matches a Wally install. To work in Studio, run `rojo serve dev.project.json`.
+They install the Wally dependencies, check the formatting (StyLua), lint (selene) and
+type-check (luau-lsp) `src/`, build the package and the dev place, check what the Wally
+package would contain, check that every `require` path resolves in a layout that matches
+a Wally install, and run the unit tests.
+
+Format `src/` with `stylua src` before you commit. `tests/` isn't formatted or linted. To work in Studio, run `rojo serve dev.project.json`.
 EventBroker is then at `ReplicatedStorage.Packages.EventBroker`, as it would be in a game.
 
 Before a release, also run the Studio smoke test. It checks EventBroker with a real

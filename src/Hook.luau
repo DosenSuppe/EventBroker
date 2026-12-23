@@ -10,23 +10,26 @@ export type HookCallback = (pDataLog: EventDataLog) -> ()
 export type HookEntry = {
 	Remote: Remote,
 	Player: Player,
-	Callback: HookCallback
+	Callback: HookCallback,
 }
 
 local Hook = {}
 Hook.__index = Hook
 
 export type Hook = {
-	_hooks: { HookEntry }
+	_hooks: { HookEntry },
 } & typeof(Hook)
 
 --[[
 	Creates a new Hook manager instance
 ]]
 function Hook.New(): Hook
-	local hook = setmetatable({
-		_hooks = {} :: { HookEntry },
-	} :: Hook, Hook)
+	local hook = setmetatable(
+		{
+			_hooks = {} :: { HookEntry },
+		} :: Hook,
+		Hook
+	)
 
 	game:GetService("Players").PlayerRemoving:Connect(function(pPlayer)
 		hook:RemovePlayerHooks(pPlayer)
@@ -39,16 +42,11 @@ end
 	Registers a hook for a specific remote and player combination
 	Returns a disconnect function to unregister the hook
 ]]
-function Hook.Register(
-	self: Hook,
-	pRemote: Remote,
-	pPlayer: Player,
-	pCallback: HookCallback
-): Disconnect
+function Hook.Register(self: Hook, pRemote: Remote, pPlayer: Player, pCallback: HookCallback): Disconnect
 	local hookEntry: HookEntry = {
 		Remote = pRemote,
 		Player = pPlayer,
-		Callback = pCallback
+		Callback = pCallback,
 	}
 
 	table.insert(self._hooks, hookEntry)
@@ -75,12 +73,7 @@ end
 --[[
 	Fires all hooks registered for a specific remote and player
 ]]
-function Hook.Fire(
-	self: Hook,
-	pRemote: Remote,
-	pPlayer: Player,
-	pDataLog: EventDataLog
-): ()
+function Hook.Fire(self: Hook, pRemote: Remote, pPlayer: Player, pDataLog: EventDataLog): ()
 	for _, entry in self._hooks do
 		if entry.Remote == pRemote and entry.Player == pPlayer then
 			task.spawn(entry.Callback, pDataLog)

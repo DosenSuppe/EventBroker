@@ -6,7 +6,7 @@ export type Remote = RemoteEvent | UnreliableRemoteEvent | RemoteFunction
 
 export type LogMessage = {
 	Type: LogMessageType,
-	Message: string
+	Message: string,
 }
 
 -- Type `IRemoteLog` is outdated, use type `RemoteLog` instead!
@@ -19,18 +19,18 @@ export type IRemoteLog = {
 	EventLogs: { LogMessage },
 	Paramlist: { Parameter },
 	GivenParams: { any },
-	Timestamp: number
+	Timestamp: number,
 }
 
 export type RemoteLog = IRemoteLog
 export type PackageInfo = {
-	EstimatedSize: number
+	EstimatedSize: number,
 }
 
 export type EventDataLog = {
 	PackageInfo: PackageInfo,
 	RemoteLog: RemoteLog,
-	Response: any?
+	Response: any?,
 }
 
 export type HookCallback = (pDataLog: EventDataLog) -> ()
@@ -43,27 +43,27 @@ export type LogStatistics = {
 	TotalLogs: number,
 	ErrorLogs: number,
 	WarningLogs: number,
-	EventTypes: {[string]: number}
+	EventTypes: { [string]: number },
 }
 
 export type EventBrokerStatistics = {
 	TotalLogs: number,
 	ErrorLogs: number,
 	WarningLogs: number,
-	EventTypes: {[string]: number},
-	RateLimitedUsers: number
+	EventTypes: { [string]: number },
+	RateLimitedUsers: number,
 }
 
 export type Parameter = {
 	Name: string,
 	_type: string,
-	_isOptional: boolean?
+	_isOptional: boolean?,
 }
 
 export type RegisterInfo = {
 	Strict: boolean?,
 	ForceLogging: boolean?,
-	Parameters: { Parameter }?
+	Parameters: { Parameter }?,
 }
 
 export type Callback = (pPlayer: Player, pLogIndex: number, ...any) -> any
@@ -73,7 +73,7 @@ export type EventBrokerConfig = {
 	CleanupInterval: number?,
 	RateLimitWindow: number?,
 	RateLimitMaxRequests: number?,
-	DebuggingMode: boolean?
+	DebuggingMode: boolean?,
 }
 
 return {}

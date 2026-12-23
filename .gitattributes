@@ -1,2 +1,4 @@
 # Shell scripts must keep LF line endings, or bash fails on Windows checkouts.
 *.sh text eol=lf
+# Luau files too, so StyLua's check passes on Windows checkouts.
+*.luau text eol=lf

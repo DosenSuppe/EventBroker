@@ -8,7 +8,10 @@ return function(test)
 	local validator = Validator.New(nil)
 
 	test("matching types produce no messages", function()
-		local messages = validator:CheckParamlist({ Parameter.String("name"), Parameter.Number("amount") }, { "apple", 3 })
+		local messages = validator:CheckParamlist(
+			{ Parameter.String("name"), Parameter.Number("amount") },
+			{ "apple", 3 }
+		)
 		expect.equal(#messages, 0, "message count")
 	end)
 

@@ -53,12 +53,21 @@ local assertModule = Assert.New(logger)
 	Configure EventBroker settings
 ]]
 function EventBroker.Configure(pConfig: Types.EventBrokerConfig): nil
-
-	if (pConfig.MaxLogCount) then EventBroker._maxLogCount = pConfig.MaxLogCount end
-	if (pConfig.CleanupInterval) then EventBroker.CleanupInterval = pConfig.CleanupInterval end
-	if (pConfig.RateLimitWindow) then EventBroker.RateLimitWindow = pConfig.RateLimitWindow end
-	if (pConfig.RateLimitMaxRequests) then EventBroker.RateLimitMaxRequests = pConfig.RateLimitMaxRequests end
-	if (pConfig.DebuggingMode) ~= nil then EventBroker.DebuggingMode = pConfig.DebuggingMode end
+	if pConfig.MaxLogCount then
+		EventBroker._maxLogCount = pConfig.MaxLogCount
+	end
+	if pConfig.CleanupInterval then
+		EventBroker.CleanupInterval = pConfig.CleanupInterval
+	end
+	if pConfig.RateLimitWindow then
+		EventBroker.RateLimitWindow = pConfig.RateLimitWindow
+	end
+	if pConfig.RateLimitMaxRequests then
+		EventBroker.RateLimitMaxRequests = pConfig.RateLimitMaxRequests
+	end
+	if pConfig.DebuggingMode ~= nil then
+		EventBroker.DebuggingMode = pConfig.DebuggingMode
+	end
 
 	return nil
 end
@@ -67,7 +76,7 @@ end
 function EventBroker.CreateMessage(pMessage: string, pType: LogMessageType): LogMessage
 	return {
 		Message = pMessage,
-		Type = pType
+		Type = pType,
 	}
 end
 
@@ -85,7 +94,11 @@ EventBroker.GetDataByteSize = PacketSizeCounter.GetDataByteSize
 --[[
 	Connect a hook that allows you to listen to someone's Network traffic
 ]]
-function EventBroker.HookToPlayerEvent(pRemote: Remote, pPlayer: Player, pCallback: (pDataLog: Types.EventDataLog) -> ()): Disconnect
+function EventBroker.HookToPlayerEvent(
+	pRemote: Remote,
+	pPlayer: Player,
+	pCallback: (pDataLog: Types.EventDataLog) -> ()
+): Disconnect
 	return remoteHandler:HookToPlayerEvent(pRemote, pPlayer, pCallback)
 end
 
@@ -105,8 +118,11 @@ end
 	Throws error on double-registration
 ]]
 function EventBroker.RegisterRemote(pRemote: Remote, pCallback: Callback, pRegisterInfo: RegisterInfo?): Disconnect
-	assert(pRemote:IsA("BaseRemoteEvent") or pRemote:IsA("RemoteFunction"), "You can only register RemoteEvents, UnreliableRemoteEvents, or RemoteFunctions!")
-	
+	assert(
+		pRemote:IsA("BaseRemoteEvent") or pRemote:IsA("RemoteFunction"),
+		"You can only register RemoteEvents, UnreliableRemoteEvents, or RemoteFunctions!"
+	)
+
 	local registerInfo: RegisterInfo = pRegisterInfo or {}
 
 	local disconnectHandler = if (pRemote:IsA("BaseRemoteEvent"))
@@ -122,14 +138,19 @@ end
 	Throws error on double-registration
 	]]
 --- @deprecated
-function EventBroker.RegisterRemoteEvent(pRemoteEvent: RemoteEvent, pCallback: (pPlayer: Player, pLogIdx: number, ...any) -> (), pParamlist: {string}?, pForceLogging: boolean?): nil
-	local convertedParamlist = Parameter.ConvertLegacyParamlist(pParamlist or  {})
-	
+function EventBroker.RegisterRemoteEvent(
+	pRemoteEvent: RemoteEvent,
+	pCallback: (pPlayer: Player, pLogIdx: number, ...any) -> (),
+	pParamlist: { string }?,
+	pForceLogging: boolean?
+): nil
+	local convertedParamlist = Parameter.ConvertLegacyParamlist(pParamlist or {})
+
 	remoteHandler:RegisterRemoteEvent(pRemoteEvent, pCallback, {
-		Parameters = convertedParamlist, 
-		ForceLogging = pForceLogging
+		Parameters = convertedParamlist,
+		ForceLogging = pForceLogging,
 	})
-	
+
 	return nil
 end
 
@@ -141,12 +162,17 @@ end
 	Throws error on double-registration
 	]]
 --- @deprecated
-function EventBroker.RegisterRemoteFunction(pRemoteFunction: RemoteFunction, pCallback: any, pParamlist: {string}?, pForceLogging: boolean?): nil
+function EventBroker.RegisterRemoteFunction(
+	pRemoteFunction: RemoteFunction,
+	pCallback: any,
+	pParamlist: { string }?,
+	pForceLogging: boolean?
+): nil
 	local convertedParamlist = Parameter.ConvertLegacyParamlist(pParamlist or {})
-	
+
 	remoteHandler:RegisterRemoteFunction(pRemoteFunction, pCallback, {
-		Parameters = convertedParamlist, 
-		ForceLogging = pForceLogging
+		Parameters = convertedParamlist,
+		ForceLogging = pForceLogging,
 	})
 
 	return nil
@@ -188,7 +214,7 @@ function EventBroker.RetrieveLogCount()
 	return logger:RetrieveLogCount()
 end
 
-function EventBroker.RetrieveLog(pLogId: string|number)
+function EventBroker.RetrieveLog(pLogId: string | number)
 	return logger:RetrieveLog(pLogId)
 end
 
@@ -210,7 +236,7 @@ end
 
 -- Delegate to Assert
 
-function EventBroker.AssertInList(pLogId: number, pElement: any, pList: {any}): boolean
+function EventBroker.AssertInList(pLogId: number, pElement: any, pList: { any }): boolean
 	return assertModule:AssertInList(pLogId, pElement, pList)
 end
 
@@ -218,11 +244,22 @@ function EventBroker.AssertTrue(pLogId: number, pValue: boolean, pFailMessage: s
 	return assertModule:Assert(pLogId, pValue, pFailMessage)
 end
 
-function EventBroker.AssertInRange(pLogId: number, pValue: number, pMin: number, pMax: number, pFailMessage: string?): boolean
+function EventBroker.AssertInRange(
+	pLogId: number,
+	pValue: number,
+	pMin: number,
+	pMax: number,
+	pFailMessage: string?
+): boolean
 	return assertModule:AssertInRange(pLogId, pValue, pMin, pMax, pFailMessage)
 end
 
-function EventBroker.AssertStringPattern(pLogId: number, pString: string, pPattern: string, pFailMessage: string?): boolean
+function EventBroker.AssertStringPattern(
+	pLogId: number,
+	pString: string,
+	pPattern: string,
+	pFailMessage: string?
+): boolean
 	return assertModule:AssertStringPattern(pLogId, pString, pPattern, pFailMessage)
 end
 
@@ -238,10 +275,9 @@ function EventBroker.GetStatistics(): Types.EventBrokerStatistics
 		ErrorLogs = logStats.ErrorLogs,
 		WarningLogs = logStats.WarningLogs,
 		RateLimitedUsers = rateLimitStats.rateLimitedUsers,
-		EventTypes = logStats.EventTypes
+		EventTypes = logStats.EventTypes,
 	}
 end
-
 
 --[[
 	Initializes the EventBroker module/ log cleanup.
@@ -251,18 +287,20 @@ end
 ]]
 function EventBroker.Initialize(): nil
 	task.spawn(function()
-		if (EventBroker._isInit) then return end
+		if EventBroker._isInit then
+			return
+		end
 		EventBroker._isInit = true
-		
+
 		print("INITIALIZED")
 
-		while (true) do
+		while true do
 			task.wait(EventBroker.CleanupInterval)
 
 			local oldLogCount: number = logger:RetrieveLogCount()
 			logger:CheckCleanup()
 
-			if (EventBroker.DebuggingMode) then
+			if EventBroker.DebuggingMode then
 				local newLogCount: number = logger:RetrieveLogCount()
 				local deletedLogs: number = oldLogCount - newLogCount
 				local susLogCount: number = #logger:RetrieveLogsWithInfoCount(3)
@@ -283,6 +321,8 @@ function EventBroker.Initialize(): nil
 end
 
 -- REMOVE LINE BELOW WHEN MIGRATING TO `EventBroker.Initialize()` !
-if (true) then EventBroker.Initialize() end
+if true then
+	EventBroker.Initialize()
+end
 
 return EventBroker

@@ -443,6 +443,7 @@ return function(test)
 
 		local disconnectOld = h.handler:RegisterRemoteEvent(remote, function() end, {})
 		disconnectOld()
+
 		h.handler:RegisterRemoteEvent(remote, function() end, {})
 		disconnectOld()
 
@@ -455,9 +456,14 @@ return function(test)
 		local h = Harness.new()
 		local remote = h.remoteFunction("GetPrice")
 
-		local disconnectOld = h.handler:RegisterRemoteFunction(remote, function() return 1 end, {})
+		local disconnectOld = h.handler:RegisterRemoteFunction(remote, function()
+			return 1
+		end, {})
 		disconnectOld()
-		h.handler:RegisterRemoteFunction(remote, function() return 2 end, {})
+
+		h.handler:RegisterRemoteFunction(remote, function()
+			return 2
+		end, {})
 		disconnectOld()
 
 		expect.equal(remote.OnServerInvoke(h.player(1)), 2, "response")

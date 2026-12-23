@@ -12,22 +12,25 @@ Logger.__index = Logger
 
 export type Logger = {
 	Config: any,
-	LogHistory: {IRemoteLog},
+	LogHistory: { IRemoteLog },
 	LogStartIndex: number,
 	LogNextIndex: number,
 	LogCount: number,
-	UsedLogIds: {[string]: true},
+	UsedLogIds: { [string]: true },
 } & typeof(Logger)
 
 Logger.New = function(config: any): Logger
-	return setmetatable({
-		Config = config,
-		LogHistory = {},
-		LogStartIndex = 1,
-		LogNextIndex = 1,
-		LogCount = 0,
-		UsedLogIds = {}
-	} :: Logger, Logger)
+	return setmetatable(
+		{
+			Config = config,
+			LogHistory = {},
+			LogStartIndex = 1,
+			LogNextIndex = 1,
+			LogCount = 0,
+			UsedLogIds = {},
+		} :: Logger,
+		Logger
+	)
 end
 
 --[[
@@ -37,10 +40,10 @@ end
 		string
 ]]
 Logger.GenerateLogId = function(self: Logger): string
-	local logId 
+	local logId
 
 	repeat
-		logId = HttpService:GenerateGUID(false)	
+		logId = HttpService:GenerateGUID(false)
 	until not self.UsedLogIds[logId]
 
 	self.UsedLogIds[logId] = true
@@ -60,9 +63,9 @@ end
 Logger.AddLogEntry = function(self: Logger, logEntry: IRemoteLog): number
 	local index = self.LogNextIndex
 	local oldLog = self.LogHistory[index]
-	
-	if (oldLog) then
-		if (oldLog.LogId) then
+
+	if oldLog then
+		if oldLog.LogId then
 			self.UsedLogIds[oldLog.LogId] = nil
 		end
 	else
@@ -101,20 +104,20 @@ end
 ]]
 Logger.RemoveLogEntry = function(self: Logger, pLogIndex: number): nil
 	local log = self.LogHistory[pLogIndex]
-	
-	if (log and log.LogId) then
+
+	if log and log.LogId then
 		self.UsedLogIds[log.LogId] = nil
 		self.LogHistory[pLogIndex] = nil
 		self.LogCount = math.max(0, self.LogCount - 1)
 	end
-	
+
 	return nil
 end
 
 --[[
 	Returns all Logs from the LogHistory
 ]]
-Logger.RetrieveLogs = function(self: Logger): {IRemoteLog}
+Logger.RetrieveLogs = function(self: Logger): { IRemoteLog }
 	return self.LogHistory
 end
 
@@ -128,13 +131,13 @@ end
 --[[
 	Returns the Log for the given log-id and index in the history if found
 ]]
-Logger.RetrieveLog = function(self: Logger, pLogId: string|number): (IRemoteLog?, number?)
-	if (typeof(pLogId) == "number") then
+Logger.RetrieveLog = function(self: Logger, pLogId: string | number): (IRemoteLog?, number?)
+	if typeof(pLogId) == "number" then
 		return self.LogHistory[pLogId], pLogId
 	end
 
 	for i: number, log: IRemoteLog in self.LogHistory do
-		if (log and log.LogId == pLogId) then
+		if log and log.LogId == pLogId then
 			return log, i
 		end
 	end
@@ -148,8 +151,7 @@ end
 Logger.CheckCleanup = function(self: Logger): nil
 	local removedCount = 0
 
-	while self.LogCount > self.Config._maxLogCount  do
-		
+	while self.LogCount > self.Config._maxLogCount do
 		-- Find oldest log to remove (simple approach for circular buffer)
 		for i = 1, self.Config._maxLogCount do
 			if self.LogHistory[i] then
@@ -159,12 +161,14 @@ Logger.CheckCleanup = function(self: Logger): nil
 			end
 		end
 
-		if removedCount > 100 then break end -- Safety break
+		if removedCount > 100 then
+			break
+		end -- Safety break
 	end
 
 	-- Periodic cleanup of orphaned IDs
 	if removedCount > 0 and removedCount % 1000 == 0 then
-		local validIds: {[string]: true} = {}
+		local validIds: { [string]: true } = {}
 		for _, log in self.LogHistory do
 			if log and log.LogId then
 				validIds[log.LogId] = true
@@ -179,14 +183,14 @@ end
 --[[
 	Retrieves all logs with at least the given amount of infos attached
 ]]
-Logger.RetrieveLogsWithInfoCount = function(self: Logger, pInfoCount: number): {IRemoteLog}
-	local logs: {IRemoteLog} = {}
+Logger.RetrieveLogsWithInfoCount = function(self: Logger, pInfoCount: number): { IRemoteLog }
+	local logs: { IRemoteLog } = {}
 
-	for i, log in self.LogHistory do
+	for _, log in self.LogHistory do
 		if log and #log.EventLogs >= pInfoCount then
 			table.insert(logs, log)
 		end
-	end	
+	end
 
 	return logs
 end
@@ -194,12 +198,12 @@ end
 --[[
 	Retrieves logs within a time range
 ]]
-Logger.RetrieveLogsByTimeRange = function(self: Logger, pStartTime: number?, pEndTime: number?): {IRemoteLog}
-	local logs: {IRemoteLog} = {}
+Logger.RetrieveLogsByTimeRange = function(self: Logger, pStartTime: number?, pEndTime: number?): { IRemoteLog }
+	local logs: { IRemoteLog } = {}
 	local startTime = pStartTime or 0
 	local endTime = pEndTime or os.time()
 
-	for i, log in self.LogHistory do
+	for _, log in self.LogHistory do
 		if log and log.Timestamp >= startTime and log.Timestamp <= endTime then
 			table.insert(logs, log)
 		end
@@ -211,10 +215,10 @@ end
 --[[
 	Retrieves logs by sender UserId
 ]]
-Logger.RetrieveLogsBySender = function(self: Logger, pUserId: number): {IRemoteLog}
-	local logs: {IRemoteLog} = {}
+Logger.RetrieveLogsBySender = function(self: Logger, pUserId: number): { IRemoteLog }
+	local logs: { IRemoteLog } = {}
 
-	for i, log in self.LogHistory do
+	for _, log in self.LogHistory do
 		if log and log.Sender == pUserId then
 			table.insert(logs, log)
 		end
@@ -231,12 +235,14 @@ Logger.GetStatistics = function(self: Logger): LogStatistics
 		TotalLogs = self.LogCount,
 		ErrorLogs = 0,
 		WarningLogs = 0,
-		EventTypes = {}
+		EventTypes = {},
 	}
 
 	for i = 1, self.Config._maxLogCount do
 		local log = self.LogHistory[i]
-		if not log then continue end
+		if not log then
+			continue
+		end
 
 		eventBrokerStats.EventTypes[log.Type] = (eventBrokerStats.EventTypes[log.Type] or 0) + 1
 
@@ -254,8 +260,8 @@ end
 
 Logger.GetUsedLogIdsCount = function(self: Logger): number
 	local count = 0
-	for _ in self.UsedLogIds do 
-		count += 1 
+	for _ in self.UsedLogIds do
+		count += 1
 	end
 	return count
 end

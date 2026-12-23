@@ -18,7 +18,9 @@ jobs:
       - name: Install tools from aftman.toml
         uses: CompeyDev/setup-rokit@v0.2.2
 
-      # Installs Wally dependencies, builds the package and the dev place, checks
-      # what the Wally package would contain and that every require path resolves.
+      # Installs Wally dependencies, checks formatting (stylua), lints (selene) and
+      # type-checks (luau-lsp) src/, builds the package and the dev place, checks what
+      # the Wally package would contain and that every require path resolves, and
+      # runs the unit tests.
       - name: Run checks
         run: bash scripts/check.sh

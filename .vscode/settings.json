@@ -1,3 +1,14 @@
 {
-    "luau-lsp.sourcemap.rojoProjectFile": "dev.project.json"
+    "luau-lsp.sourcemap.rojoProjectFile": "dev.project.json",
+    // Format with StyLua on save. Both ids, since .luau files can open as either language.
+    "[luau]": {
+        "editor.defaultFormatter": "JohnnyMorganz.stylua",
+        "editor.formatOnSave": true
+    },
+    "[lua]": {
+        "editor.defaultFormatter": "JohnnyMorganz.stylua",
+        "editor.formatOnSave": true
+    },
+    // Use the stylua that aftman.toml pins, so saving formats like `stylua --check`
+    "stylua.searchBinaryInPATH": true
 }

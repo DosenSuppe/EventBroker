@@ -10,6 +10,8 @@ end
 
 -- A log entry with a fresh ID, like RemoteHandler creates them
 local function entry(logger: any, overrides: { [string]: any }?)
+	overrides = overrides or {}
+
 	local log = {
 		Type = "RemoteEvent",
 		EventOrigin = "ReplicatedStorage.Test",
@@ -20,9 +22,11 @@ local function entry(logger: any, overrides: { [string]: any }?)
 		GivenParams = {},
 		Timestamp = 100,
 	}
-	for key, value in overrides or {} do
+
+	for key, value in overrides :: {} do
 		log[key] = value
 	end
+
 	return log
 end
 

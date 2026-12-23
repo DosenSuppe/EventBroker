@@ -21,7 +21,7 @@ Add EventBroker to your `wally.toml`:
 
 ```toml
 [dependencies]
-eventbroker = "dosensuppe/eventbroker@2.4.0"
+eventbroker = "dosensuppe/eventbroker@2.5.0"
 ```
 
 Then run `wally install`.

@@ -17,6 +17,11 @@
 After every push to `main`, a workflow merges `main` back into `dev`, so hotfixes and
 releases reach `dev`. If that merge has conflicts, the workflow fails and says how to merge by hand.
 
+## 3.0
+
+From the first breaking change (`feat!:`) on `dev`, prereleases become `v3.0.0-dev.N`,
+and `dev` is merged into `main` only to release 3.0.0. 2.x gets no fixes after that.
+
 ## PR titles decide the version
 
 A squash merge turns the PR title into the commit message, and the release workflow

@@ -36,7 +36,7 @@ return function(test)
 	end)
 
 	test("GetParamCount counts optional parameters only towards the maximum", function()
-		local minCount, maxCount = validator:GetParamCount(0, {
+		local minCount, maxCount = validator:GetParamCount({
 			Parameter.String("name"),
 			Parameter.Optional(Parameter.Number("amount")),
 		})
